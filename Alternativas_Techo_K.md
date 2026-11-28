@@ -18,10 +18,10 @@ comunes a todas las ramas:
 **Estado actual del notebook:** rama **B1**, con mediana y sin sensibilidad. La fracción de automóviles
 se aproxima con los patentamientos de toda la serie disponible, 2016 al 2.º trimestre de 2026 (73,3 %):
 parque de automóviles de 1 230 424 y `K` = **217 662**. La velocidad de Gompertz se ajusta por
-mínimos cuadrados en niveles, acotada a la máxima compatible con el techo de la cuota
-(`c ≤ e · 61 % · ventas anuales · 29 % / K` = 0,183/año). Sin la cota daría 0,272/año y no pasaría
-el control de 2.4 (ver la sección 3). Con la cota lo pasa, a cambio de implicar 6,3 % de enchufables
-en `T = 0` contra el 9,1 % observado. **Acotar la velocidad es una decisión abierta: ver la decisión J.**
+mínimos cuadrados en niveles sobre la serie de CABA, sin acotar: `c` = 0,272/año. Implica 9,3 % de
+enchufables en `T = 0` (observado: 9,1 %) y una cuota máxima de 91 %, por encima del techo de la cuota
+de los mercados maduros (61 %) y dentro de la cota física. El exceso se acepta y se explica en 2.4
+(decisión J, resuelta: sin acotar).
 
 ---
 
@@ -41,7 +41,7 @@ K (techo del stock de enchufables de CABA que cargan en estaciones)
 │       └── A22) Techo de la cuota = curva ajustada a la cuota (logística o Gompertz)
 │
 ├── B) Parque total de autos de CABA × mediana del techo de la cuota de los países × 29 %
-│   ├── B1) Techo de la cuota = máximo histórico                  ← implementado (velocidad acotada)
+│   ├── B1) Techo de la cuota = máximo histórico                  ← implementado (velocidad sin acotar)
 │   └── B2) Techo de la cuota = curva ajustada a la cuota (logística o Gompertz)
 │
 └── C) K de la rama B, con la "S" en la cuota y el stock por acumulación
@@ -294,9 +294,10 @@ ajustada a la aceleración actual de CABA, intenta llegar antes. En Gompertz anc
 la cuota máxima y la de `T = 0` es `K / (e · P(T=0) · ln(K / P(T=0)))` (9,8), y no depende de `c`:
 ninguna velocidad reproduce el 9,1 % actual y respeta el 61 %.
 
-**Resuelto en el notebook acotando la velocidad** (ver "Estado actual"). Se descartaron borrar o aflojar
-el control y bajar `K`. Queda como alternativa más fiel pasar la "S" a la cuota (logística de la cuota
-hasta 61 % y stock por acumulación), que cambia la curva de la propuesta.
+**Resuelto en el notebook aceptando el exceso** (ver "Estado actual" y la decisión J): la velocidad se
+ajusta a la serie de CABA sin acotar, y el notebook explica en 2.4 por qué la cuota implícita supera el
+61 %. Se probó antes acotar la velocidad al techo de la cuota y se lo dejó de lado porque la velocidad
+pasaba a salir del supuesto y no de los datos.
 
 **Pros**
 - Es la más simple: una multiplicación.
@@ -437,8 +438,8 @@ magnitud mayor que C1).
 
 **Evaluación de la rama C:** descartada. La propuesta aprobada plantea una curva en "S" sobre la
 demanda, y que los mercados reales tengan forma exponencial, luego lineal y luego logarítmica se acepta
-como una simplificación conocida del modelo. La rama B1 con la velocidad acotada (decisión F) pasa el
-control sin salirse de esa curva.
+como una simplificación conocida del modelo. Con la velocidad sin acotar, la rama B1 no pasa el
+control del techo de la cuota, y el exceso se acepta (decisión J).
 
 ---
 
@@ -540,12 +541,12 @@ Con `K` fijo y la curva anclada a `P(T=0)`, queda un único parámetro libre.
 **Recomendación:** mantener mínimos cuadrados en niveles. Los valores de la tabla son con
 `K` = 56 294; con otro `K` se vuelve a ajustar `c`.
 
-**Con el `K` de B1 (217 662), velocidad acotada (implementado).** Mínimos cuadrados en niveles da
+**Con el `K` de B1 (217 662).** Mínimos cuadrados en niveles da
 `c` = 0,272 y la cuota implícita llega a 91 %. La pendiente máxima de Gompertz es `K·c/e` (en la
 inflexión, con `P = K/e`) y no puede superar `ventas anuales × 61 % × 29 %` (14 625 vehículos por año),
 así que `c ≤ 0,183`. El ajuste de mínimos cuadrados con esa cota queda en la cota: `c` = 0,183. A cambio,
-la curva implica 6,3 % de enchufables en `T = 0`, contra el 9,1 % observado. Si conviene dejarlo o
-sacarlo se discute en la decisión J.
+la curva implica 6,3 % de enchufables en `T = 0`, contra el 9,1 % observado. Se usa la velocidad sin
+acotar (decisión J).
 
 ### G) Último dato o máximo histórico para el techo de la cuota (A21, B1)
 
@@ -568,11 +569,10 @@ El sesgo de selección se describe en la decisión D.
   autos de CABA cargan afuera. Se supone que esos flujos se compensan, o que la demanda escala con el
   parque patentado en CABA. Hoy no figura en el notebook.
 - **Nivel de ventas en 2.4.** Se supone constante en el nivel de los últimos cuatro trimestres (82 677
-  autos por año), y la cuota máxima se informa también con el de 2023–2024 (55 263). Sin la velocidad
-  acotada es sólo un control de plausibilidad; con la velocidad acotada, además fija la cota de `c` y
-  entra en la curva (ver la decisión J).
+  autos por año). Con la velocidad sin acotar (decisión J) es sólo un control de plausibilidad: no
+  entra en la curva.
 
-### J) Acotar o no la velocidad de Gompertz al techo de la cuota (B1) — abierta
+### J) Acotar o no la velocidad de Gompertz al techo de la cuota (B1) — resuelta: sin acotar
 
 **Qué es.** Con `K` y el anclaje en `P(T=0)` fijos, la velocidad `c` decide en cuántos años se recorre
 la "S", sin cambiar su forma. La pendiente de la curva son los enchufables que se suman por año, y es
@@ -589,7 +589,7 @@ máxima y la de `T = 0` es `K / (e · P(T=0) · ln(K / P(T=0)))` = 9,8, y no dep
 reproduce el 9,1 % actual, el pico es 89 %; si respeta el 61 % en el pico, hoy implica 6,3 %. Hay que
 resignar uno de los dos: sin acotar se resigna el techo de la cuota; acotada, el ritmo actual.
 
-| | Sin acotar | Acotada (implementado) |
+| | Sin acotar (implementado) | Acotada |
 |---|---|---|
 | `c` (1/año) | 0,272 | 0,183 |
 | Cuota implícita en `T = 0` (observada: 9,1 %) | 9,3 % | 6,3 % |
@@ -634,10 +634,12 @@ resignar uno de los dos: sin acotar se resigna el techo de la cuota; acotada, el
 - **La cuota implícita sigue teniendo forma de campana.** Llega a 61 % en 2035 y después baja (59 % a
   los 10 años), más despacio que sin acotar. Es la forma de la "S" sobre el stock (ver la rama C).
 
-**Si se saca.** Se usa la curva sin acotar (`c` = 0,272) y el incumplimiento del control se informa como
-limitación del modelo, que viene de la simplificación de la "S" de la propuesta. En el notebook es elegir
-en 2.4 la variante sin acotar para `curvas` y `velocidades`, y actualizar el texto de 2.4 y 2.5. Otras
-salidas, si no se acepta ninguna de las dos: bajar `K` (ramas A12 o A21) o la rama C.
+**Decisión: se saca.** Se usa la curva sin acotar (`c` = 0,272): es preferible ajustarse a los datos
+reales de CABA que a un supuesto. La logística se descarta porque alrededor de su inflexión supera el
+100 % de los autos nuevos; el 91 % de Gompertz supera el 61 % esperado, y 2.4 explica por qué (el
+cociente de 9,8 entre la cuota máxima y la de `T = 0`), pero se la adopta igual para mantenerse lo más
+fiel posible a la propuesta, que ajusta la curva al historial de CABA. El notebook ya no informa la
+cuota con el mercado de 2023–2024.
 
 ---
 
@@ -658,8 +660,8 @@ actual / el de 2023–2024. Límites: techo de la cuota de los países, 61 %; co
 | A22 logística | 131 396 | ×3,1 / ×13,2 / ×29,3 / ×62,5 | 60 % / 90 % | 2041 | Justo con el mercado actual; no pasa con el de 2023–2024 |
 | A22 Gompertz | 164 508 | ×3,1 / ×14,0 / ×32,6 / ×75,0 | 72 % / 108 % | 2042 | No pasa |
 | B1 (70,7 % de automóviles) | 210 103 | ×3,2 / ×14,9 / ×36,4 / ×90,9 | 88 % / 132 % | 2043 | No pasa |
-| B1 (73,3 % de automóviles) | 217 662 | ×3,2 / ×15,0 / ×36,9 / ×93,5 | 91 % / 136 % | 2043 | No pasa |
-| **B1, velocidad acotada (actual)** | 217 662 | ×2,3 / ×7,8 / ×18,3 / ×59,0 | 61 % / 91 % | 2051 | Pasa con el mercado actual; con el de 2023–2024 respeta la cota física pero no el techo de la cuota |
+| **B1 (73,3 % de automóviles, actual)** | 217 662 | ×3,2 / ×15,0 / ×36,9 / ×93,5 | 91 % / 136 % | 2043 | No pasa |
+| B1, velocidad acotada | 217 662 | ×2,3 / ×7,8 / ×18,3 / ×59,0 | 61 % / 91 % | 2051 | Pasa con el mercado actual; con el de 2023–2024 respeta la cota física pero no el techo de la cuota |
 | B2 logística | 219 307 | Similar a B1 (`K` 4 % mayor) | — | — | No pasa |
 | C1 (cuota logística, sin Gompertz) | 217 662 | ×4,1 / ×18,6 / ×35,8 / ×79,1 | 61 % / 91 % | 2041 | Pasa por construcción |
 | C2 (cuota logística, sin Gompertz) | 217 662 | ×3,0 / ×11,5 / ×25,7 / ×68,1 | 61 % / 91 % | 2043 | Pasa por construcción |
@@ -668,8 +670,8 @@ actual / el de 2023–2024. Límites: techo de la cuota de los países, 61 %; co
 
 ## 8. Próximos pasos si se confirma B1
 
-1. ~~Resolver el conflicto con el control de 2.4 (sección 3, "Consecuencia").~~ Resuelto acotando la
-   velocidad de Gompertz (decisión F). El dato del parque ya está
+1. ~~Resolver el conflicto con el control de 2.4 (sección 3, "Consecuencia").~~ Resuelto aceptando el
+   exceso sobre el techo de la cuota, con la velocidad sin acotar (decisión J). El dato del parque ya está
    en `Datos/Parque Automotor CABA.xlsx`: se usa junio de 2026 por la fracción de automóviles aproximada
    con los patentamientos.
 2. En los dos notebooks, en la misma celda y en el mismo commit:
