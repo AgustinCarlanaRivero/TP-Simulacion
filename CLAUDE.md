@@ -144,14 +144,17 @@ no cargador; longitud `max(0, CA(i) − CD(i))`).
 Seguro surjan más.
 
 **Constantes** — `CC_MAX` (10; fuente: https://www.mdpi.com/2071-1050/14/17/11033), `CE_MAX` (15,
-una estación por comuna de CABA), `CCP` (costo por carga promedio), `CPN` (costo puesto nuevo),
-`CEN` (costo estación nueva), `TIC` (tiempo de instalación de cargador: 1 semana = 10 080 min), `TCE`
+una estación por comuna de CABA), `CCP` (costo por carga promedio: `ECP · PE_MEDIO`), `CPN` (costo
+puesto nuevo: $2 499 500), `CEN` (costo estación nueva con 4 cargadores: $11 348 000), `TIC` (tiempo de
+instalación de cargador: 1 semana = 10 080 min), `TCE`
 (tiempo de construcción de estación: 6 meses = 259 200 min, con el mes de 30 días como convención),
 `PUNEN` (% de usuarios que no esperan nunca: 31 %), `FI` (factor de impaciencia: `41,7 / TCP`), `TCP`
 (tiempo de carga promedio: `E[TC]` truncado). `FI` y `TCP` son fijos pero se calculan al reajustar la
 FDP de `TC` en el TP final: no se reciclan los valores del TP 4.
 `TIC` y `TCE` son los tiempos de obra entre la decisión del Análisis de Expansión y el evento que suma
-la capacidad; son valores fijos supuestos y pueden ajustarse más adelante. Seguro surjan más.
+la capacidad; son valores provisorios, en investigación. El resto de la estructura de costos (tarifa T3
+de Edenor, amortización, mantenimiento preventivo y correctivo) y los rangos de las variables de control
+están en la sección 8 del notebook. Seguro surjan más.
 
 ### Eventos y condiciones
 
@@ -361,5 +364,12 @@ de arriba de entrada.
 
 ## Pendientes / decisiones abiertas
 
-- Valores de `CPN`, `CEN`, `CCP`, tarifas pico/valle y costos de mantenimiento.
+- `TIC` y `TCE`: en investigación. La sección 8.1 usa provisoriamente los valores de la propuesta.
+- Condición de construcción de estación: con los costos de la sección 8, el umbral de `CPAACUM` que
+  exige supera las cargas que caben en un mes en un cargador en todo el rango de `RC` (sección 8.6), así
+  que nunca se construye una estación. Compara el margen de un solo mes contra toda la inversión: decidir
+  si se compara contra un horizonte de recupero y corregirlo en la propuesta.
+- Repuestos del mantenimiento correctivo: el relevamiento de costos lista $40 000 (conector o cable) y
+  $75 000 (electrónica), pero su justificación da USD 250 y 500 (unos $400 000 y $800 000 al tipo de
+  cambio del mismo relevamiento). La sección 8.3 usa los montos en dólares: confirmar.
 - Cantidad de notebooks: uno solo, o separar "análisis de datos y FDPs" de "motor + experimentación".

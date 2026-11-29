@@ -271,9 +271,10 @@ entregar, prorrateada entre las franjas que atraviesa el tramo como cualquier ot
 energía se toma proporcional al tiempo efectivamente cargado, `E(TC) * (T − ICC(i)(j)) / TC`, donde
 `E(TC)` es la energía de la carga completa según la regresión energía–tiempo e `ICC(i)(j)` el
 instante en que empezó la carga en curso; el `TC` sorteado para esa carga se recupera como
-`TPC(i)(j) − ICC(i)(j)`, así que alcanza con guardar `ICC(i)(j)`. Se prorratea sobre la energía total
-en lugar de evaluar la regresión en el tiempo transcurrido porque esa recta tiene ordenada al origen
-negativa y daría energía negativa en las cargas interrumpidas temprano.
+`TPC(i)(j) − ICC(i)(j)`, así que alcanza con guardar `ICC(i)(j)`. Con la recta por el origen que se
+adopta para la regresión (sección 7 del notebook), prorratear la energía total equivale a evaluar la
+recta en el tiempo efectivamente cargado; con una recta de ordenada al origen negativa, como la del
+TP 4, evaluarla en el tiempo transcurrido daría energía negativa en las cargas interrumpidas temprano.
 
 El vehículo perdido **no cuenta como arrepentido**: no entra en `CARRUM(i)` ni en `PARR(i)`. El
 arrepentimiento mide impaciencia frente a la cola, y `CARRUM(i)` es el acumulador que decide la
@@ -408,12 +409,12 @@ entero a una sola.
 ## Valores Fijos mencionados
 
 - **CC_MAX** (Cantidad de Cargadores por estación MÁXimos: 10. Fuente: https://www.mdpi.com/2071-1050/14/17/11033)
-- **CCP** (Costo por Carga Promedio)
-- **CPN** (Costo de un Puesto Nuevo)
+- **CCP** (Costo por Carga Promedio: costo de la energía de la carga promedio, `ECP` por el precio medio de la energía)
+- **CPN** (Costo de un Puesto Nuevo: equipo cargador e instalación, $2 499 500)
 - **CE_MAX** (Cantidad de Estaciones MÁXimas: 15, una por comuna de CABA)
-- **CEN** (Costo de una Estación Nueva)
-- **TIC** (Tiempo de Instalación de Cargador: 1 semana, o sea 10 080 min)
-- **TCE** (Tiempo de Construcción de Estación: 6 meses, o sea 259 200 min)
+- **CEN** (Costo de una Estación Nueva: 4 puestos e infraestructura de la estación, $11 348 000)
+- **TIC** (Tiempo de Instalación de Cargador: 1 semana, o sea 10 080 min; provisorio)
+- **TCE** (Tiempo de Construcción de Estación: 6 meses, o sea 259 200 min; provisorio)
 - **PUNEN** (Porcentaje de Usuarios que No Esperan Nunca: 31 %)
 - **FI** (Factor de Impaciencia: `41,7 / TCP`, a calcular al reajustar `TC`)
 - **TCP** (Tiempo de Carga Promedio: `E[TC]` de la FDP ajustada y truncada, a calcular al reajustar `TC`)
@@ -421,7 +422,10 @@ entero a una sola.
 `TIC` y `TCE` son los tiempos de obra que transcurren entre la decisión del Análisis de Expansión y el
 evento que efectivamente suma la capacidad. Para pasarlos a minutos, que es la unidad en la que
 trabaja el modelo, se toma el mes de 30 días como convención. Se adoptan como valores fijos supuestos
-y pueden ajustarse más adelante.
+y pueden ajustarse más adelante: son provisorios, mientras se investigan los tiempos reales.
+
+Los costos de `CPN` y `CEN` salen del relevamiento de costos del equipo; el resto de la estructura de
+costos (tarifa de la energía, amortización y mantenimiento) está en la sección 8 del notebook.
 
 ---
 
