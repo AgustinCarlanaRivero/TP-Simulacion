@@ -197,8 +197,9 @@ condiciones de expansión se vuelven cada vez más fáciles de cumplir. Al dispa
 
 Reusar (está bien resuelto):
 
-- Pipeline de ajuste de FDPs con `fitter`: histograma → `Fitter().fit()` → `summary(method="ks_statistic")`
-  → elección justificada mirando `ks_statistic`, `sumsquare_error` y `kl_div` → `obtener_dist()`.
+- Pipeline de ajuste de FDPs con `fitter`: histograma → `Fitter().fit()` → elección con el criterio de la
+  sección 4 del notebook (`ks_statistic` de la FDP truncada, empate según `n`, desempate por la media truncada y
+  `bic`) → `obtener_dist()`.
 - `rvs_truncado(dist, data)`: muestreo por transformada inversa **truncado** al rango observado
   (`cdf(min)`–`cdf(max)`), para no generar valores fuera del dominio real.
 - Estructura general del loop evento a evento y de los acumuladores.
