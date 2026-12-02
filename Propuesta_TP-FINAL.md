@@ -405,6 +405,8 @@ entero a una sola.
 - **PU** (Paciencia del Usuario que llega: `FI · TC`, en minutos)
 - **EEU** (Espera Estimada por el Usuario que llega, en minutos)
 - **CTC(i)(j)** (Cola de Tiempos de Carga: `TC` del auto en la posición `j` de la cola única de la estación (i), sorteado en el Ingreso)
+- **MCCUM(i)** (Máxima cantidad de Cargadores Cargando a la vez en la estación (i) en el Último Mes)
+- **PAUM(i)** (Potencia Adquirida de la estación (i) en el Último Mes: `PNC · MCCUM(i)`, en kW; define el cargo por potencia adquirida del mes)
 
 ## Valores Fijos mencionados
 
@@ -413,6 +415,8 @@ entero a una sola.
 - **CPN** (Costo de un Puesto Nuevo: equipo cargador e instalación, $2 499 500)
 - **CE_MAX** (Cantidad de Estaciones MÁXimas: 15, una por comuna de CABA)
 - **CEN** (Costo de una Estación Nueva: 4 puestos e infraestructura de la estación, $11 348 000)
+- **PNC** (Potencia Nominal de un Cargador: 7,4 kW, la máxima del cargador de referencia, monofásico de 220 V)
+- **PCT** (Potencia ConTratada por estación: `PNC · CC_MAX` = 74 kW, con simultaneidad del 100 %; Tarifa 3)
 - **TIC** (Tiempo de Instalación de Cargador: 1 semana, o sea 10 080 min; provisorio)
 - **TCE** (Tiempo de Construcción de Estación: 6 meses, o sea 259 200 min; provisorio)
 - **PUNEN** (Porcentaje de Usuarios que No Esperan Nunca: 31 %)

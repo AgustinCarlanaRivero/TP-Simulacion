@@ -140,13 +140,15 @@ disponibles (instalados y no fallados), `CC(i)` cargadores por estación, `CE` c
 falla, acumulado de toda la corrida), `ICC(i)(j)` (instante de comienzo de la carga en curso),
 `PU` (paciencia del usuario que llega, `FI·TC`), `EEU` (espera estimada por el usuario que llega),
 `CTC(i)(j)` (`TC` del auto en la posición `j` de la cola de la estación `i`; `j` es posición en la cola,
-no cargador; longitud `max(0, CA(i) − CD(i))`).
+no cargador; longitud `max(0, CA(i) − CD(i))`), `MCCUM(i)` (máximo de cargadores cargando a la vez en el
+último mes), `PAUM(i)` (potencia adquirida del último mes, `PNC · MCCUM(i)`).
 Seguro surjan más.
 
 **Constantes** — `CC_MAX` (10; fuente: https://www.mdpi.com/2071-1050/14/17/11033), `CE_MAX` (15,
 una estación por comuna de CABA), `CCP` (costo por carga promedio: `ECP · PE_MEDIO`), `CPN` (costo
 puesto nuevo: $2 499 500), `CEN` (costo estación nueva con 4 cargadores: $11 348 000), `TIC` (tiempo de
-instalación de cargador: 1 semana = 10 080 min), `TCE`
+instalación de cargador: 1 semana = 10 080 min), `PNC` (potencia nominal del cargador de referencia,
+monofásico de 220 V: 7,4 kW), `PCT` (potencia contratada por estación: `PNC · CC_MAX` = 74 kW, Tarifa 3), `TCE`
 (tiempo de construcción de estación: 6 meses = 259 200 min, con el mes de 30 días como convención),
 `PUNEN` (% de usuarios que no esperan nunca: 31 %), `FI` (factor de impaciencia: `41,7 / TCP`), `TCP`
 (tiempo de carga promedio: `E[TC]` truncado). `FI` y `TCP` son fijos pero se calculan al reajustar la
