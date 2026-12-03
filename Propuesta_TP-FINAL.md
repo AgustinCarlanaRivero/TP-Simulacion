@@ -418,15 +418,19 @@ entero a una sola.
 - **PNC** (Potencia Nominal de un Cargador: 7,4 kW, la máxima del cargador de referencia, monofásico de 220 V)
 - **PCT** (Potencia ConTratada por estación: `PNC · CC_MAX` = 74 kW, con simultaneidad del 100 %; Tarifa 3)
 - **TIC** (Tiempo de Instalación de Cargador: 1 semana, o sea 10 080 min; provisorio)
-- **TCE** (Tiempo de Construcción de Estación: 6 meses, o sea 259 200 min; provisorio)
+- **TCE** (Tiempo de Construcción de Estación: 12 meses, o sea 518 400 min. Fuentes: Atlas Public Policy, *Cost Savings from Improving Energization Timelines for EV Charging*, 2026; CPUC, decisión 24-09-020, 2024)
 - **PUNEN** (Porcentaje de Usuarios que No Esperan Nunca: 31 %)
 - **FI** (Factor de Impaciencia: `41,7 / TCP`, a calcular al reajustar `TC`)
 - **TCP** (Tiempo de Carga Promedio: `E[TC]` de la FDP ajustada y truncada, a calcular al reajustar `TC`)
 
 `TIC` y `TCE` son los tiempos de obra que transcurren entre la decisión del Análisis de Expansión y el
 evento que efectivamente suma la capacidad. Para pasarlos a minutos, que es la unidad en la que
-trabaja el modelo, se toma el mes de 30 días como convención. Se adoptan como valores fijos supuestos
-y pueden ajustarse más adelante: son provisorios, mientras se investigan los tiempos reales.
+trabaja el modelo, se toma el mes de 30 días como convención. `TIC` es un valor fijo supuesto y
+provisorio, mientras se investiga el tiempo real. `TCE` es el escenario mejorado de Atlas Public
+Policy (12 meses desde la identificación del sitio hasta la puesta en servicio, contra 18 del
+escenario base), coherente con el objetivo de la CPUC para la conexión a cargo de la distribuidora
+(182 días corridos en promedio, 335 como máximo); la justificación está en la sección 8.1 del
+notebook.
 
 Los costos de `CPN` y `CEN` salen del relevamiento de costos del equipo; el resto de la estructura de
 costos (tarifa de la energía, amortización y mantenimiento) está en la sección 8 del notebook.

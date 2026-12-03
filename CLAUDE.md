@@ -149,12 +149,13 @@ una estación por comuna de CABA), `CCP` (costo por carga promedio: `ECP · PE_M
 puesto nuevo: $2 499 500), `CEN` (costo estación nueva con 4 cargadores: $11 348 000), `TIC` (tiempo de
 instalación de cargador: 1 semana = 10 080 min), `PNC` (potencia nominal del cargador de referencia,
 monofásico de 220 V: 7,4 kW), `PCT` (potencia contratada por estación: `PNC · CC_MAX` = 74 kW, Tarifa 3), `TCE`
-(tiempo de construcción de estación: 6 meses = 259 200 min, con el mes de 30 días como convención),
+(tiempo de construcción de estación: 12 meses = 518 400 min, con el mes de 30 días como convención;
+escenario mejorado de Atlas Public Policy 2026, contrastado con CPUC D.24-09-020, ver sección 8.1),
 `PUNEN` (% de usuarios que no esperan nunca: 31 %), `FI` (factor de impaciencia: `41,7 / TCP`), `TCP`
 (tiempo de carga promedio: `E[TC]` truncado). `FI` y `TCP` son fijos pero se calculan al reajustar la
 FDP de `TC` en el TP final: no se reciclan los valores del TP 4.
 `TIC` y `TCE` son los tiempos de obra entre la decisión del Análisis de Expansión y el evento que suma
-la capacidad; son valores provisorios, en investigación. El resto de la estructura de costos (tarifa T3
+la capacidad; `TIC` es provisorio, en investigación. El resto de la estructura de costos (tarifa T3
 de Edenor, amortización, mantenimiento preventivo y correctivo) y los rangos de las variables de control
 están en la sección 8 del notebook. Seguro surjan más.
 
@@ -366,7 +367,7 @@ de arriba de entrada.
 
 ## Pendientes / decisiones abiertas
 
-- `TIC` y `TCE`: en investigación. La sección 8.1 usa provisoriamente los valores de la propuesta.
+- `TIC`: en investigación. La sección 8.1 usa provisoriamente el valor de la propuesta (1 semana).
 - Condición de construcción de estación: con los costos de la sección 8, el umbral de `CPAACUM` que
   exige supera las cargas que caben en un mes en un cargador en todo el rango de `RC` (sección 8.6), así
   que nunca se construye una estación. Compara el margen de un solo mes contra toda la inversión: decidir
