@@ -147,7 +147,8 @@ Seguro surjan más.
 **Constantes** — `CC_MAX` (10; fuente: https://www.mdpi.com/2071-1050/14/17/11033), `CE_MAX` (15,
 una estación por comuna de CABA), `CCP` (costo por carga promedio: `ECP · PE_MEDIO`), `CPN` (costo
 puesto nuevo: $2 499 500), `CEN` (costo estación nueva con 4 cargadores: $11 348 000), `TIC` (tiempo de
-instalación de cargador: 1 semana = 10 080 min), `PNC` (potencia nominal del cargador de referencia,
+instalación de cargador: 13,4 días = 19 296 min; tiempo de obra promedio de los proyectos sólo Nivel 2
+de Puget Sound Energy 2025, ver sección 8.1), `PNC` (potencia nominal del cargador de referencia,
 monofásico de 220 V: 7,4 kW), `PCT` (potencia contratada por estación: `PNC · CC_MAX` = 74 kW, Tarifa 3), `TCE`
 (tiempo de construcción de estación: 12 meses = 518 400 min, con el mes de 30 días como convención;
 escenario mejorado de Atlas Public Policy 2026, contrastado con CPUC D.24-09-020, ver sección 8.1),
@@ -155,7 +156,7 @@ escenario mejorado de Atlas Public Policy 2026, contrastado con CPUC D.24-09-020
 (tiempo de carga promedio: `E[TC]` truncado). `FI` y `TCP` son fijos pero se calculan al reajustar la
 FDP de `TC` en el TP final: no se reciclan los valores del TP 4.
 `TIC` y `TCE` son los tiempos de obra entre la decisión del Análisis de Expansión y el evento que suma
-la capacidad; `TIC` es provisorio, en investigación. El resto de la estructura de costos (tarifa T3
+la capacidad. El resto de la estructura de costos (tarifa T3
 de Edenor, amortización, mantenimiento preventivo y correctivo) y los rangos de las variables de control
 están en la sección 8 del notebook. Seguro surjan más.
 
@@ -367,7 +368,6 @@ de arriba de entrada.
 
 ## Pendientes / decisiones abiertas
 
-- `TIC`: en investigación. La sección 8.1 usa provisoriamente el valor de la propuesta (1 semana).
 - Condición de construcción de estación: con los costos de la sección 8, el umbral de `CPAACUM` que
   exige supera las cargas que caben en un mes en un cargador en todo el rango de `RC` (sección 8.6), así
   que nunca se construye una estación. Compara el margen de un solo mes contra toda la inversión: decidir
