@@ -149,7 +149,7 @@ una estación por comuna de CABA), `CCP` (costo por carga promedio: `ECP · PE_M
 puesto nuevo: $2 499 500), `CEN` (costo estación nueva con 4 cargadores: $11 348 000), `TIC` (tiempo de
 instalación de cargador: 13,4 días = 19 296 min; tiempo de obra promedio de los proyectos sólo Nivel 2
 de Puget Sound Energy 2025, ver sección 8.1), `PNC` (potencia nominal del cargador de referencia,
-monofásico de 220 V: 7,4 kW), `PCT` (potencia contratada por estación: `PNC · CC_MAX` = 74 kW, Tarifa 3), `TCE`
+monofásico de 220 V y 32 A: 7,04 kW), `PCT` (potencia contratada por estación: `PNC · CC_MAX` = 70,4 kW, Tarifa 3), `TCE`
 (tiempo de construcción de estación: 12 meses = 518 400 min, con el mes de 30 días como convención;
 escenario mejorado de Atlas Public Policy 2026, contrastado con CPUC D.24-09-020, ver sección 8.1),
 `PUNEN` (% de usuarios que no esperan nunca: 31 %), `FI` (factor de impaciencia: `41,7 / TCP`), `TCP`
