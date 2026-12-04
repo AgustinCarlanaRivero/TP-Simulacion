@@ -104,7 +104,7 @@ Metodología: **evento a evento**, avance al próximo evento por mínimo de la T
    mientras el cargador está en servicio— y queda fuera de servicio según `TRC`. Si la falla ocurre
    con un auto cargando, ese auto **se pierde** (se va a la competencia): se cancela `TPC(i)(j)`,
    baja `CA(i)` además de `CD(i)`, la carga no se factura pero su energía entregada sí computa como
-   costo, y el auto va a `CAPF(i)`, no a `CARRUM(i)` ni a `PARR`.
+   costo (también en `CCUM`), y el auto va a `CAPF(i)`, no a `CARRUM(i)` ni a `PARR`.
    Mantenimiento preventivo cada `TMP` días por estación, que **repara los cargadores fallados** y
    **recalcula la próxima falla** de cada cargador.
 5. **Estructura de costos dinámica**: precio de energía por franja (pico/valle), mantenimiento,
@@ -135,8 +135,13 @@ disponibles (instalados y no fallados), `CC(i)` cargadores por estación, `CE` c
 
 **TEF** — `TPI(i)` (uno por estación, no uno global), `TPC(i)(j)`, `TPAE`, `TPIC(i)`, `TPCE` (global, sin índice), `TPFC(i)(j)`, `TPRC(i)(j)`, `TPMP(i)`.
 
-**Auxiliares** — `CARRUM(i)` (arrepentidos del último mes), `ECP` (energía cargada promedio),
-`CPAACUM` (promedio de autos atendidos por cargador en el último mes), `CAPF(i)` (autos perdidos por
+**Auxiliares** — `CARRUM(i)` (arrepentidos del último mes), `ECP` (energía cargada promedio del
+último mes, `ECUM / NCUM`), `CCP` (costo por carga promedio del último mes, `CCUM / NCUM`), `ECUM`
+(energía de las cargas completadas en la red en el último mes), `CCUM` (costo de toda la energía
+entregada en la red en el último mes, incluida la de las cargas cortadas por falla), `NCUM` (cargas
+completadas en la red en el último mes), `CCR` (cargadores de la red, `Σ CC(i)`, instalados al momento
+del Análisis de Expansión, fallados incluidos), `CPAACUM` (promedio de autos atendidos por cargador en
+el último mes, `NCUM / CCR`; atendidos son los que completaron la carga), `CAPF(i)` (autos perdidos por
 falla, acumulado de toda la corrida), `ICC(i)(j)` (instante de comienzo de la carga en curso),
 `PU` (paciencia del usuario que llega, `FI·TC`), `EEU` (espera estimada por el usuario que llega),
 `CTC(i)(j)` (`TC` del auto en la posición `j` de la cola de la estación `i`; `j` es posición en la cola,
@@ -145,7 +150,7 @@ no cargador; longitud `max(0, CA(i) − CD(i))`), `MCCUM(i)` (máximo de cargado
 Seguro surjan más.
 
 **Constantes** — `CC_MAX` (10; fuente: https://www.mdpi.com/2071-1050/14/17/11033), `CE_MAX` (15,
-una estación por comuna de CABA), `CCP` (costo por carga promedio: `ECP · PE_MEDIO`), `CPN` (costo
+una estación por comuna de CABA), `CPN` (costo
 puesto nuevo: $2 499 500), `CEN` (costo estación nueva con 4 cargadores: $11 348 000), `TIC` (tiempo de
 instalación de cargador: 13,4 días = 19 296 min; tiempo de obra promedio de los proyectos sólo Nivel 2
 de Puget Sound Energy 2025, ver sección 8.1), `PNC` (potencia nominal del cargador de referencia,
@@ -194,9 +199,16 @@ Reparación, la Instalación y el Mantenimiento preventivo, que además repara l
 dispara ninguna carga condicionada aunque se lleve un auto: `CA(i)` y `CD(i)` bajan juntos y el
 invariante `autos cargando = min(CA(i), CD(i))` se sostiene solo.
 
-El Análisis de Expansión, como parte de su actualización de estado, **resetea `CARRUM(i)` y
-`CPAACUM`**: son acumuladores del último mes y si no vuelven a cero crecen de forma monótona y las
-condiciones de expansión se vuelven cada vez más fáciles de cumplir. Al disparar cada expansión agenda
+El Análisis de Expansión, como parte de su actualización de estado, cierra el mes: calcula
+`ECP = ECUM / NCUM`, `CCP = CCUM / NCUM` y `CPAACUM = NCUM / CCR`, evalúa las condiciones y después
+**resetea `CARRUM(i)`, `ECUM`, `CCUM` y `NCUM`**: son acumuladores del último mes y si no vuelven a
+cero crecen de forma monótona y las condiciones de expansión se vuelven cada vez más fáciles de
+cumplir. `RC·ECP − CCP` es el margen energético por carga vendida con los valores de la simulación
+(recaudación del mes menos el costo de toda su energía, sobre las cargas completadas), no con
+promedios del dataset; la instalación lo aplica a los arrepentidos aunque sus cargas sean más cortas,
+porque es el dato que tiene quien aprueba la inversión. Una carga completada suma en el mes en que
+termina; una cortada por falla suma su costo en el mes de la falla. El caso `NCUM = 0` no se
+contempla. Al disparar cada expansión agenda
 `TPIC(i) = T + TIC` y `TPCE = T + TCE`, que son los tiempos de obra que les dan sentido a las guardas
 `TPIC(i) = HV` y `TPCE = HV` ("no hay obra pendiente").
 

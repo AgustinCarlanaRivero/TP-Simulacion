@@ -199,13 +199,40 @@ Este modelo plantea varias complejidades, las cuales se detallan a continuación
 
 Las dos filas de **Análisis de Expansión** corresponden a un mismo evento: dispara dos eventos
 condicionados distintos, cada uno con su condición. Como parte de su actualización de estado, el
-análisis resetea `CARRUM(i)` y `CPAACUM`, que son acumuladores del último mes: si no volvieran a cero
-en cada análisis crecerían de forma monótona y las condiciones de expansión se irían volviendo cada
-vez más fáciles de cumplir. Cuando una expansión se dispara, el análisis agenda el evento que la
+análisis cierra el mes: con los acumuladores del último mes calcula `ECP = ECUM / NCUM`,
+`CCP = CCUM / NCUM` y `CPAACUM = NCUM / CCR`, evalúa con ellos y con `CARRUM(i)` las dos condiciones,
+y recién después resetea `CARRUM(i)`, `ECUM`, `CCUM` y `NCUM`. Si no volvieran a cero en cada
+análisis crecerían de forma monótona y las condiciones de expansión se irían volviendo cada vez más
+fáciles de cumplir. Cuando una expansión se dispara, el análisis agenda el evento que la
 concreta al cabo del tiempo de obra correspondiente: `TPIC(i) = T + TIC` para la instalación de un
 cargador y `TPCE = T + TCE` para la construcción de una estación. Esos dos tiempos de obra son los
 que le dan sentido a las guardas `TPIC(i) = HV` y `TPCE = HV`, que exigen que no haya una obra del
 mismo tipo ya pendiente.
+
+**Margen por carga.** Las dos condiciones valúan cada carga con `RC * ECP - CCP`, el margen energético
+de la carga promedio del último mes, calculado con los valores de la propia simulación y no con
+promedios del dataset. `ECUM` y `NCUM` suman la energía y la cantidad de las cargas completadas en el
+mes en toda la red; `CCUM` suma el costo de toda la energía entregada en el mes, incluida la de las
+cargas interrumpidas por una falla. Así, `RC * ECP` es la recaudación por carga vendida, `CCP` lo que
+se le paga a la distribuidora por cada carga vendida, y `RC * ECP - CCP` es la recaudación del mes
+menos el costo de su energía, dividida por las cargas completadas: la misma contabilidad que el
+beneficio mensual. La energía de una carga interrumpida no entra en `ECUM` porque no se factura; su
+costo sí entra en `CCUM` porque se paga igual, y las cargas que venda un cargador o una estación
+nuevos también van a cargar con esa energía perdida por fallas. Una carga completada suma en el mes en
+que termina, aunque haya empezado en el anterior, y una interrumpida, en el mes de la falla. Los
+acumuladores son de la red y no de cada estación: el margen de una carga no depende de la estación en
+que se hace, y el de una estación con pocas cargas en el mes sería muy ruidoso.
+
+`CPAACUM` cuenta como atendidos sólo los autos que completaron la carga, no los perdidos por falla, y
+los reparte entre los `CCR` cargadores instalados en la red al momento del análisis, fallados
+incluidos. Con esa definición, `CPAACUM * ECP` es la energía vendida por cargador en el mes. Un
+cargador instalado a mitad de mes cuenta entero, aunque haya atendido sólo una parte del mes.
+
+La condición de instalación aplica el margen de la carga promedio a los arrepentidos de la estación.
+Los que se arrepienten tienen en promedio cargas más cortas que los atendidos (ver *Arrepentimiento*),
+así que `CARRUM(i) * (RC * ECP - CCP)` sobrestima lo que habrían dejado. Se acepta: es el dato que
+tiene quien aprueba la inversión, que conoce las cargas vendidas y los clientes que se fueron, pero no
+cuánto habría cargado cada uno.
 
 En el **Ingreso de auto a una estación (i)**, `R1` es el número aleatorio uniforme en [0, 1) que se
 sortea en cada arribo y `PDCE` está expresado en porcentaje. Si `R1 ≥ PDCE / 100` el vehículo no
@@ -271,7 +298,8 @@ entregar, prorrateada entre las franjas que atraviesa el tramo como cualquier ot
 energía se toma proporcional al tiempo efectivamente cargado, `E(TC) * (T − ICC(i)(j)) / TC`, donde
 `E(TC)` es la energía de la carga completa según la regresión energía–tiempo e `ICC(i)(j)` el
 instante en que empezó la carga en curso; el `TC` sorteado para esa carga se recupera como
-`TPC(i)(j) − ICC(i)(j)`, así que alcanza con guardar `ICC(i)(j)`. Con la recta por el origen que se
+`TPC(i)(j) − ICC(i)(j)`, así que alcanza con guardar `ICC(i)(j)`. Ese costo se suma también a
+`CCUM` (ver *Margen por carga*). Con la recta por el origen que se
 adopta para la regresión (sección 7 del notebook), prorratear la energía total equivale a evaluar la
 recta en el tiempo efectivamente cargado; con una recta de ordenada al origen negativa, como la del
 TP 4, evaluarla en el tiempo transcurrido daría energía negativa en las cargas interrumpidas temprano.
@@ -398,8 +426,13 @@ entero a una sola.
 ## Variables Auxiliares mencionadas
 
 - **CARRUM(i)** (Cantidad de Arrepentidos del Último Mes por estación)
-- **ECP** (Energía Cargada Promedio)
-- **CPAACUM** (Cantidad Promedio de Autos Atendidos por Cargador en el Último Mes)
+- **ECP** (Energía Cargada Promedio: `ECUM / NCUM`, en kWh; se calcula en cada Análisis de Expansión)
+- **CCP** (Costo por Carga Promedio: `CCUM / NCUM`, en $; se calcula en cada Análisis de Expansión)
+- **ECUM** (Energía Cargada en el Último Mes: energía de las cargas completadas en la red, en kWh)
+- **CCUM** (Costo de la energía Cargada en el Último Mes: costo de toda la energía entregada en la red, incluida la de las cargas interrumpidas por falla, en $)
+- **NCUM** (Número de Cargas completadas en la red en el Último Mes)
+- **CCR** (Cantidad de Cargadores de la Red: `Σ CC(i)`, instalados al momento del Análisis de Expansión, fallados incluidos)
+- **CPAACUM** (Cantidad Promedio de Autos Atendidos por Cargador en el Último Mes: `NCUM / CCR`; atendidos son los que completaron la carga)
 - **CAPF(i)** (Cantidad de Autos Perdidos por Falla en la estación (i), acumulada en toda la corrida)
 - **ICC(i)(j)** (Instante de Comienzo de la Carga en curso en el cargador (i)(j))
 - **PU** (Paciencia del Usuario que llega: `FI · TC`, en minutos)
@@ -411,7 +444,6 @@ entero a una sola.
 ## Valores Fijos mencionados
 
 - **CC_MAX** (Cantidad de Cargadores por estación MÁXimos: 10. Fuente: https://www.mdpi.com/2071-1050/14/17/11033)
-- **CCP** (Costo por Carga Promedio: costo de la energía de la carga promedio, `ECP` por el precio medio de la energía)
 - **CPN** (Costo de un Puesto Nuevo: equipo cargador e instalación, $2 499 500)
 - **CE_MAX** (Cantidad de Estaciones MÁXimas: 15, una por comuna de CABA)
 - **CEN** (Costo de una Estación Nueva: 4 puestos e infraestructura de la estación, $11 348 000)
