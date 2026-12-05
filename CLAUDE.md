@@ -385,9 +385,8 @@ de arriba de entrada.
 ## Pendientes / decisiones abiertas
 
 - Condición de instalación de cargador: con `TRIC = TIC` ≈ 0,45 meses exige recuperar `CPN` en menos de
-  un mes, y el umbral sube a 961–1 511 arrepentidos por mes en una estación según `RC` (sección 8.6),
-  2,24 veces el de comparar con `CPN` entero. Verificar con el motor que sea alcanzable con la demanda
-  proyectada; si no, revisar el supuesto de `TRIC`.
+  un mes: el umbral de `CARRUM(i)` es 2,24 veces (`1 / TRIC`) el de comparar con `CPN` entero. Verificar
+  con el motor que sea alcanzable con la demanda proyectada; si no, revisar el supuesto de `TRIC`.
 - Repuestos del mantenimiento correctivo: el relevamiento de costos lista $40 000 (conector o cable) y
   $75 000 (electrónica), pero su justificación da USD 250 y 500 (unos $400 000 y $800 000 al tipo de
   cambio del mismo relevamiento). La sección 8.3 usa los montos en dólares: confirmar.

@@ -241,7 +241,7 @@ ese plazo. Sin dato de la política de inversión de la dirección, se adopta co
 obra de cada inversión, que es el único plazo propio de cada una que tiene el modelo: `TRIC = TIC`
 (unos 0,45 meses) y `TRIE = TCE` (12 meses). Comparar el margen de un mes con la inversión entera
 equivale a exigir recuperarla en un mes, y con los costos relevados la condición de construcción no
-se cumplía nunca (sección 8.6 del notebook). Como `TIC` es menor que un mes, la condición de
+se cumplía nunca: exigía que cada cargador atendiera en el mes más cargas de las que caben en un mes de uso continuo. Como `TIC` es menor que un mes, la condición de
 instalación queda más exigente que con `CPN` entero.
 
 En el **Ingreso de auto a una estación (i)**, `R1` es el número aleatorio uniforme en [0, 1) que se
