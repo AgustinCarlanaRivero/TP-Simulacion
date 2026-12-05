@@ -384,7 +384,8 @@ de arriba de entrada.
   exige supera las cargas que caben en un mes en un cargador en todo el rango de `RC` (sección 8.6), así
   que nunca se construye una estación. Compara el margen de un solo mes contra toda la inversión: decidir
   si se compara contra un horizonte de recupero y corregirlo en la propuesta.
-- Repuestos del mantenimiento correctivo: el relevamiento de costos lista $40 000 (conector o cable) y
-  $75 000 (electrónica), pero su justificación da USD 250 y 500 (unos $400 000 y $800 000 al tipo de
-  cambio del mismo relevamiento). La sección 8.3 usa los montos en dólares: confirmar.
+- Resolución remota del mantenimiento correctivo: la sección 8.3 toma de Techniche que el 70 % de las
+  fallas se resuelve de forma remota, sin costo, pero el cargador igual queda fuera de servicio un `TRC`
+  sorteado de la FDP de Escocia, que dura días en la mayoría de las fallas. Decidir si esas fallas
+  tienen un `TRC` corto o si el 70 % se baja (ChargerHelp 2026 da cerca del 18 % sin visita en EE. UU.).
 - Cantidad de notebooks: uno solo, o separar "análisis de datos y FDPs" de "motor + experimentación".

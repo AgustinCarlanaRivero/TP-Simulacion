@@ -10,6 +10,7 @@ cita.
 | [`IDEAS_2024_Chattopadhyay_Kar_arXiv_2403.06223.pdf`](IDEAS_2024_Chattopadhyay_Kar_arXiv_2403.06223.pdf) | Modelo de impaciencia en estaciones de carga | Comparación de la paciencia propia (`PU = FI · TC`) contra la espera estimada |
 | [`EAFO_Consumer_Monitor_2023_EU_Aggregated_Report.pdf`](EAFO_Consumer_Monitor_2023_EU_Aggregated_Report.pdf) | Encuesta europea a conductores de vehículos eléctricos | Calibración de `PUNEN` y `FI` |
 | [`bachelor_Pham_Minh_Khoa_2023.pdf`](bachelor_Pham_Minh_Khoa_2023.pdf) | Tesis de grado sobre modelos de difusión aplicados al parque eléctrico nórdico | Referencia metodológica del ajuste de la curva de crecimiento del parque |
+| [`ChargerHelp_2026_Reliability_Report.pdf`](ChargerHelp_2026_Reliability_Report.pdf) | Informe de confiabilidad de la red de carga de EE. UU. | Contraste de la proporción de fallas resueltas de forma remota del mantenimiento correctivo |
 
 ---
 
@@ -63,6 +64,17 @@ M. K. Pham. Tesis de grado, Aalto University School of Business, 17 de marzo de 
   vehículos eléctricos: Gompertz y logístico son los de mejor ajuste.
 
 Citado desde la sección 2 de los notebooks del TP final, en las fuentes del crecimiento del parque.
+
+### `ChargerHelp_2026_Reliability_Report.pdf`
+
+**2026 Annual Reliability Report: What Recovery Reveals About EV Charging at Scale.** ChargerHelp,
+2026. Empresa de mantenimiento de cargadores de EE. UU.
+
+- Finding 4 (p. 36): cerca del 18 % de las incidencias resueltas se cerró sin ninguna visita técnica.
+  Contrasta el 70 % de resolución remota de Techniche que adopta el mantenimiento correctivo.
+- p. 46: costo medio de una visita técnica de USD 500 a 700.
+
+Citado desde la sección 8.3 de los notebooks del TP final, en el mantenimiento correctivo.
 
 ---
 
