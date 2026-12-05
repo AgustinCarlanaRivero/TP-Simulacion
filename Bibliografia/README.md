@@ -71,7 +71,12 @@ Citado desde la sección 2 de los notebooks del TP final, en las fuentes del cre
 2026. Empresa de mantenimiento de cargadores de EE. UU.
 
 - Finding 4 (p. 36): cerca del 18 % de las incidencias resueltas se cerró sin ninguna visita técnica.
-  Contrasta el 70 % de resolución remota de Techniche que adopta el mantenimiento correctivo.
+  Es la proporción de resolución remota que adopta el mantenimiento correctivo, en lugar del 70 % de
+  Techniche.
+- pp. 25-26: el 78,5 % de las incidencias con técnico (1 508 de 1 921) se resolvió con una visita, en una
+  mediana de 7 días, y el resto necesitó más de una, en una mediana de 32 días; en las de una visita, la
+  espera hasta despachar al técnico es al menos la mitad del tiempo de recuperación. Dan la cantidad de
+  visitas del mantenimiento correctivo.
 - p. 46: costo medio de una visita técnica de USD 500 a 700.
 
 Citado desde la sección 8.3 de los notebooks del TP final, en el mantenimiento correctivo.

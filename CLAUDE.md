@@ -387,8 +387,4 @@ de arriba de entrada.
 - Condición de instalación de cargador: con `TRIC = TIC` ≈ 0,45 meses exige recuperar `CPN` en menos de
   un mes: el umbral de `CARRUM(i)` es 2,24 veces (`1 / TRIC`) el de comparar con `CPN` entero. Verificar
   con el motor que sea alcanzable con la demanda proyectada; si no, revisar el supuesto de `TRIC`.
-- Resolución remota del mantenimiento correctivo: la sección 8.3 toma de Techniche que el 70 % de las
-  fallas se resuelve de forma remota, sin costo, pero el cargador igual queda fuera de servicio un `TRC`
-  sorteado de la FDP de Escocia, que dura días en la mayoría de las fallas. Decidir si esas fallas
-  tienen un `TRC` corto o si el 70 % se baja (ChargerHelp 2026 da cerca del 18 % sin visita en EE. UU.).
 - Cantidad de notebooks: uno solo, o separar "análisis de datos y FDPs" de "motor + experimentación".
