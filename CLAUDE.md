@@ -161,7 +161,9 @@ escenario mejorado de Atlas Public Policy 2026, contrastado con CPUC D.24-09-020
 (tiempo de carga promedio: `E[TC]` truncado). `FI` y `TCP` son fijos pero se calculan al reajustar la
 FDP de `TC` en el TP final: no se reciclan los valores del TP 4.
 `TIC` y `TCE` son los tiempos de obra entre la decisión del Análisis de Expansión y el evento que suma
-la capacidad. El resto de la estructura de costos (tarifa T3
+la capacidad. `TRIC` y `TRIE` (tiempos en que la dirección espera recuperar la inversión en un cargador
+y en una estación, en meses) dividen a `CPN` y `CEN` en las condiciones de expansión; como supuesto se
+igualan a los tiempos de obra: `TRIC = TIC / MIN_POR_MES` ≈ 0,45 y `TRIE = TCE / MIN_POR_MES` = 12. El resto de la estructura de costos (tarifa T3
 de Edenor, amortización, mantenimiento preventivo y correctivo) y los rangos de las variables de control
 están en la sección 8 del notebook. Seguro surjan más.
 
@@ -171,8 +173,8 @@ están en la sección 8 del notebook. Seguro surjan más.
 |---|---|---|
 | Ingreso de auto a estación `(i)` | Carga en cargador `(i)(j)` | `R1 < PDCE/100 && CA(i) ≤ CD(i)` |
 | Carga en cargador `(i)(j)` | Carga en cargador `(i)(j)` | `CA(i) ≥ CD(i)` |
-| Análisis de Expansión | Instalación de nuevo cargador `(i)` | `TPIC(i) = HV && CC(i) < CC_MAX && CARRUM(i)·(RC·ECP − CCP) > CPN` |
-| Análisis de Expansión | Construcción de nueva estación | `TPCE = HV && CE < CE_MAX && PDCE·CE < 100 && CPAACUM·4·(RC·ECP − CCP) > CEN` |
+| Análisis de Expansión | Instalación de nuevo cargador `(i)` | `TPIC(i) = HV && CC(i) < CC_MAX && CARRUM(i)·(RC·ECP − CCP) > CPN / TRIC` |
+| Análisis de Expansión | Construcción de nueva estación | `TPCE = HV && CE < CE_MAX && PDCE·CE < 100 && CPAACUM·4·(RC·ECP − CCP) > CEN / TRIE` |
 | Falla de cargador `(i)(j)` | Reparación de cargador `(i)(j)` | `TPRC(i)(j) = HV` |
 | Reparación de cargador `(i)(j)` | Carga en cargador `(i)(j)` | `CA(i) ≥ CD(i)` |
 | Instalación de nuevo cargador `(i)` | Carga en cargador `(i)(j)` | `CA(i) ≥ CD(i)` |
@@ -206,7 +208,9 @@ cero crecen de forma monótona y las condiciones de expansión se vuelven cada v
 cumplir. `RC·ECP − CCP` es el margen energético por carga vendida con los valores de la simulación
 (recaudación del mes menos el costo de toda su energía, sobre las cargas completadas), no con
 promedios del dataset; la instalación lo aplica a los arrepentidos aunque sus cargas sean más cortas,
-porque es el dato que tiene quien aprueba la inversión. Una carga completada suma en el mes en que
+porque es el dato que tiene quien aprueba la inversión. El margen del mes se compara con la inversión
+dividida por su horizonte de recupero (`CPN / TRIC`, `CEN / TRIE`): se aprueba si, al ritmo del último
+mes, la inversión se recupera en ese plazo. Una carga completada suma en el mes en que
 termina; una cortada por falla suma su costo en el mes de la falla. El caso `NCUM = 0` no se
 contempla. Al disparar cada expansión agenda
 `TPIC(i) = T + TIC` y `TPCE = T + TCE`, que son los tiempos de obra que les dan sentido a las guardas
@@ -380,10 +384,10 @@ de arriba de entrada.
 
 ## Pendientes / decisiones abiertas
 
-- Condición de construcción de estación: con los costos de la sección 8, el umbral de `CPAACUM` que
-  exige supera las cargas que caben en un mes en un cargador en todo el rango de `RC` (sección 8.6), así
-  que nunca se construye una estación. Compara el margen de un solo mes contra toda la inversión: decidir
-  si se compara contra un horizonte de recupero y corregirlo en la propuesta.
+- Condición de instalación de cargador: con `TRIC = TIC` ≈ 0,45 meses exige recuperar `CPN` en menos de
+  un mes, y el umbral sube a 961–1 511 arrepentidos por mes en una estación según `RC` (sección 8.6),
+  2,24 veces el de comparar con `CPN` entero. Verificar con el motor que sea alcanzable con la demanda
+  proyectada; si no, revisar el supuesto de `TRIC`.
 - Repuestos del mantenimiento correctivo: el relevamiento de costos lista $40 000 (conector o cable) y
   $75 000 (electrónica), pero su justificación da USD 250 y 500 (unos $400 000 y $800 000 al tipo de
   cambio del mismo relevamiento). La sección 8.3 usa los montos en dólares: confirmar.
