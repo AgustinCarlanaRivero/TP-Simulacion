@@ -189,8 +189,8 @@ Este modelo plantea varias complejidades, las cuales se detallan a continuación
 |---|---|---|---|
 | Ingreso de auto a una estación (i) | Ingreso de auto a una estación (i) | Carga de auto en un cargador de una estación (i) (j) | `R1 < PDCE / 100 && CA(i) ≤ CD(i)` |
 | Carga de auto en un cargador de una estación (i) (j) | – | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
-| Análisis de Expansión | Análisis de Expansión | Instalación de nuevo cargador (i) | `TPIC(i) = HV && CC(i) < CC_MAX && CARRUM(i) * (RC * ECP - CCP) > CPN` |
-| | | Construcción de nueva estación | `TPCE = HV && CE < CE_MAX && PDCE * CE < 100 && CPAACUM * 4 * (RC * ECP - CCP) > CEN` |
+| Análisis de Expansión | Análisis de Expansión | Instalación de nuevo cargador (i) | `TPIC(i) = HV && CC(i) < CC_MAX && CARRUM(i) * (RC * ECP - CCP) > CPN / TRIC` |
+| | | Construcción de nueva estación | `TPCE = HV && CE < CE_MAX && PDCE * CE < 100 && CPAACUM * 4 * (RC * ECP - CCP) > CEN / TRIE` |
 | Instalación de nuevo cargador (i) | Falla de un cargador (i) (j) | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
 | Construcción de nueva estación | Ingreso de auto a una estación (i); Falla de un cargador (i) (j); Mantenimiento preventivo de cargadores (i) | – | – |
 | Falla de un cargador (i) (j) | – | Reparación de un cargador (i) (j) | `TPRC(i)(j) = HV` |
@@ -233,6 +233,16 @@ Los que se arrepienten tienen en promedio cargas más cortas que los atendidos (
 así que `CARRUM(i) * (RC * ECP - CCP)` sobrestima lo que habrían dejado. Se acepta: es el dato que
 tiene quien aprueba la inversión, que conoce las cargas vendidas y los clientes que se fueron, pero no
 cuánto habría cargado cada uno.
+
+**Horizonte de recupero.** Las dos condiciones comparan el margen de un mes con la inversión dividida
+por el tiempo, en meses, en que la dirección espera recuperarla: `TRIC` para un cargador y `TRIE` para
+una estación. La expansión se aprueba si, al ritmo del último mes, la inversión se recupera dentro de
+ese plazo. Sin dato de la política de inversión de la dirección, se adopta como supuesto el tiempo de
+obra de cada inversión, que es el único plazo propio de cada una que tiene el modelo: `TRIC = TIC`
+(unos 0,45 meses) y `TRIE = TCE` (12 meses). Comparar el margen de un mes con la inversión entera
+equivale a exigir recuperarla en un mes, y con los costos relevados la condición de construcción no
+se cumplía nunca: exigía que cada cargador atendiera en el mes más cargas de las que caben en un mes de uso continuo. Como `TIC` es menor que un mes, la condición de
+instalación queda más exigente que con `CPN` entero.
 
 En el **Ingreso de auto a una estación (i)**, `R1` es el número aleatorio uniforme en [0, 1) que se
 sortea en cada arribo y `PDCE` está expresado en porcentaje. Si `R1 ≥ PDCE / 100` el vehículo no
@@ -451,6 +461,8 @@ entero a una sola.
 - **PCT** (Potencia ConTratada por estación: `PNC · CC_MAX` = 70,4 kW, con simultaneidad del 100 %; Tarifa 3)
 - **TIC** (Tiempo de Instalación de Cargador: 13,4 días, o sea 19 296 min. Fuente: Puget Sound Energy, *Transportation Electrification Summary Report*, 2025)
 - **TCE** (Tiempo de Construcción de Estación: 12 meses, o sea 518 400 min. Fuentes: Atlas Public Policy, *Cost Savings from Improving Energization Timelines for EV Charging*, 2026; CPUC, decisión 24-09-020, 2024)
+- **TRIC** (Tiempo de Recupero de la Inversión en un Cargador, en meses: supuesto igual a `TIC`, o sea 19 296 / 43 200 ≈ 0,45 meses)
+- **TRIE** (Tiempo de Recupero de la Inversión en una Estación, en meses: supuesto igual a `TCE`, o sea 12 meses)
 - **PUNEN** (Porcentaje de Usuarios que No Esperan Nunca: 31 %)
 - **FI** (Factor de Impaciencia: `41,7 / TCP`, a calcular al reajustar `TC`)
 - **TCP** (Tiempo de Carga Promedio: `E[TC]` de la FDP ajustada y truncada, a calcular al reajustar `TC`)
