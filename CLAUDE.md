@@ -128,10 +128,15 @@ Metodología: **evento a evento**, avance al próximo evento por mínimo de la T
 **Control** — `RC` (recaudación por carga, $/kWh), `TMP` (días entre mantenimientos preventivos),
 `PDCE` (% de demanda a capturar por estación, aplicado como probabilidad de ingreso en cada arribo).
 
-**Resultado** — por franja horaria `(i)` y su promedio: `BM`/`BMP` (beneficio mensual), `PTO`/`PTOP`
+**Resultado** — por franja horaria `(i)` y mes `(m)` (`BM(i)(m)`, `PTO(i)(m)`, …) y su promedio:
+`BM`/`BMP` (beneficio mensual), `PTO`/`PTOP`
 (% tiempo ocioso), `PEC`/`PECP` (% espera en cola), `PPS`/`PPSP` (permanencia en el sistema),
 `PARR`/`PARRP` (% arrepentimiento), `PDC`/`PDCP` (% disponibilidad de cargadores), `PAPF`/`PAPFP`
-(% autos perdidos por falla).
+(% autos perdidos por falla). En los resultados `(i)` es la franja, no la estación, y `(m)` el mes de
+30 días. Sólo cuentan los **meses completos**: el mes que corta `TF` se descarta de todo, `BM` incluido.
+Los promedios son **total del horizonte sobre total del horizonte**: Σ numeradores / Σ denominadores
+sobre todas las franjas y meses (p. ej. `PARRP` = arrepentidos totales / ingresos totales). `BM` es un
+monto: las franjas de un mes se suman y `BMP` = beneficio total / cantidad de meses completos.
 
 **Estado** — `CA(i)` autos en la estación `i` (cargando + en la cola única), `CD(i)` cargadores
 disponibles (instalados y no fallados), `CC(i)` cargadores por estación, `CE` cantidad de estaciones.
@@ -226,10 +231,22 @@ de actualizar su estado, comparan `⌊T / MIN_POR_MES⌋` con `MEC`, y si cambi�
 cada estación construida `CFM + CPC·PCT` por el mes completo (aunque se haya construido en ese mes; no
 se prorratea por minuto) y `CPA·PAUM(i)`; calculan el beneficio del mes (recaudación − energía −
 mantenimiento − amortización − cargos mensuales), con los cargos mensuales repartidos entre las
-franjas por sus horas (5, 7 y 12 de 24) para `BM(i)` y la amortización prorrateada por tramo con
+franjas por sus horas (5, 7 y 12 de 24) para `BM(i)(m)` y la amortización prorrateada por tramo con
 `minutos_por_franja`; vuelven `MCCUM(i)` a
 `min(CA(i), CD(i))` y avanzan `MEC`. `MCCUM(i)` se actualiza al empezar cada carga. Un evento en
-`T = k·MIN_POR_MES` ya es del mes nuevo (primero se cierra el anterior).
+`T = k·MIN_POR_MES` ya es del mes nuevo (primero se cierra el anterior). El primer Análisis de
+Expansión es en `T = MIN_POR_MES` y los siguientes cada mes, así que todo mes empieza con un evento en su
+borde: el tramo `[T_anterior, T)` que termina ahí es del mes que se cierra y se acumula antes del
+cierre, y **ningún tramo entre eventos atraviesa un cambio de mes** (el motor lo verifica con una
+aserción; no hace falta cortar los tramos por mes, sólo por franja).
+
+**Imputación a franja y mes** (vale igual para las dos). Lo que se acumula por tiempo (tiempo ocioso,
+disponibilidad, permanencia, amortización) va tramo a tramo, prorrateado entre franjas. Lo que se
+cuenta por evento va a la franja y el mes del instante del evento: ingreso y arrepentimiento, a los del
+ingreso; pérdida por falla, a los de la falla; carga completada y su recaudación, a los de su fin. El
+costo de la energía de una carga va al mes en que termina o la corta la falla (como `CCUM`), repartido
+entre las franjas que atraviesa. Consecuencia aceptada: atendidos + arrepentidos + perdidos = 100 % de
+los ingresos cierra en el horizonte, no exactamente en cada franja y mes.
 
 ## Qué se reusa del TP 4 y qué cambia
 

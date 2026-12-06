@@ -146,13 +146,13 @@ Este modelo plantea varias complejidades, las cuales se detallan a continuación
 
 #### Resultado
 
-- **BM(i)** (Beneficio Mensual por franja horaria)
-- **PTO(i)** (Porcentaje de Tiempo Ocioso por franja horaria)
-- **PEC(i)** (Porcentaje de Espera en Cola por franja horaria)
-- **PPS(i)** (Promedio de Permanencia en el Sistema por franja horaria)
-- **PARR(i)** (Porcentaje de Arrepentimiento por franja horaria)
-- **PDC(i)** (Porcentaje de Disponibilidad de Cargadores por franja horaria)
-- **PAPF(i)** (Porcentaje de Autos Perdidos por Falla por franja horaria)
+- **BM(i)(m)** (Beneficio Mensual por franja horaria y mes)
+- **PTO(i)(m)** (Porcentaje de Tiempo Ocioso por franja horaria y mes)
+- **PEC(i)(m)** (Porcentaje de Espera en Cola por franja horaria y mes)
+- **PPS(i)(m)** (Promedio de Permanencia en el Sistema por franja horaria y mes)
+- **PARR(i)(m)** (Porcentaje de Arrepentimiento por franja horaria y mes)
+- **PDC(i)(m)** (Porcentaje de Disponibilidad de Cargadores por franja horaria y mes)
+- **PAPF(i)(m)** (Porcentaje de Autos Perdidos por Falla por franja horaria y mes)
 - **BMP** (Beneficio Mensual Promedio)
 - **PTOP** (Porcentaje de Tiempo Ocioso Promedio)
 - **PECP** (Porcentaje de Espera en Cola Promedio)
@@ -160,6 +160,22 @@ Este modelo plantea varias complejidades, las cuales se detallan a continuación
 - **PARRP** (Porcentaje de Arrepentimiento Promedio)
 - **PDCP** (Porcentaje de Disponibilidad de Cargadores Promedio)
 - **PAPFP** (Porcentaje de Autos Perdidos por Falla Promedio)
+
+En los resultados, `(i)` es la franja horaria (1: 08:00–12:59, 2: 13:00–19:59, 3: 20:00–07:59, sin
+separar el tipo de día), no la estación, y `(m)` es el mes de 30 días, numerado desde 0 como `MEC`.
+El modelo no es estacionario —la demanda crece con la curva de Gompertz y la red se expande—, así que
+los resultados se reportan mes a mes para mostrar su evolución. Sólo entran los **meses completos**
+del horizonte: si `TF` cae a mitad de un mes, ese mes no entra en `BM` ni en ningún otro resultado, ni
+en los promedios.
+
+Los promedios se calculan como **total del horizonte sobre total del horizonte**. Cada resultado salvo
+`BM` es un cociente, y su promedio es la suma de sus numeradores en todas las franjas y los meses
+completos sobre la suma de sus denominadores: por ejemplo, `PARRP` es el total de arrepentidos del
+horizonte sobre el total de ingresos. Equivale a ponderar cada franja y cada mes por su denominador,
+de modo que un mes con poca demanda o pocos cargadores pesa en proporción y no hace falta fijar pesos.
+`BM` es un monto: las tres franjas de un mes se suman (`Σ BM(i)(m)` es el beneficio de la red en el mes
+`m`), y `BMP` es el beneficio total del horizonte sobre la cantidad de meses completos. Qué se imputa a
+cada franja y mes está en *Imputación de los resultados a franja y mes*.
 
 #### Estado
 
@@ -174,7 +190,7 @@ Este modelo plantea varias complejidades, las cuales se detallan a continuación
 
 - **TPI(i)** (Tiempo de Próximo Ingreso por estación)
 - **TPC(i)(j)** (Tiempo de Próxima Carga por puesto y estación)
-- **TPAE** (Tiempo de Próximo Análisis de Expansión)
+- **TPAE** (Tiempo de Próximo Análisis de Expansión; el primero en `T = MIN_POR_MES`)
 - **TPIC(i)** (Tiempo de Próxima Instalación de Cargador por estación)
 - **TPCE** (Tiempo de Próxima Construcción de Estación)
 - **TPFC(i)(j)** (Tiempo de Próxima Falla de Cargador)
@@ -463,8 +479,34 @@ de 30 días como convención), con `MEC`, el mes en curso. Si cambió, cierran e
 `MCCUM(i)` se actualiza cada vez que empieza una carga en la estación `i`:
 `MCCUM(i) = max(MCCUM(i), min(CA(i), CD(i)))`. Un evento que ocurre exactamente en el borde,
 `T = k * MIN_POR_MES`, ya pertenece al mes nuevo: primero se cierra el anterior y después el evento
-actualiza su estado. Como el Análisis de Expansión ocurre una vez por mes, todo mes tiene al menos un evento y
-cada cambio de mes se detecta en el primer evento del mes nuevo.
+actualiza su estado. El primer Análisis de Expansión ocurre en `T = MIN_POR_MES` y los siguientes cada
+un mes, así que todos caen exactamente en un borde, `T = k * MIN_POR_MES`: todo mes empieza con un
+evento en su borde, y ahí se detecta el cambio de mes. El tramo `[T_anterior, T)` que termina en el
+borde pertenece entero al mes que se cierra, así que la rutina lo acumula antes de cerrarlo. Por eso
+ningún tramo entre dos eventos atraviesa un cambio de mes: los acumuladores ponderados por tiempo se
+prorratean entre las franjas, pero no hace falta cortarlos por mes. El motor lo verifica con una
+aserción.
+
+**Imputación de los resultados a franja y mes.** Cada resultado se imputa a la franja y al mes en que
+ocurre lo que mide, con dos reglas:
+
+1. Lo que se acumula por tiempo —el tiempo ocioso, la disponibilidad de los cargadores, la permanencia
+   en el sistema y la amortización— se suma tramo a tramo, prorrateado entre las franjas que atraviesa
+   cada tramo, y cada tramo cae dentro de un único mes.
+2. Lo que se cuenta por evento se imputa a la franja y al mes del instante del evento: el ingreso y el
+   arrepentimiento, a los del ingreso; la pérdida por falla, a los de la falla; la carga completada y
+   su recaudación, a los de su fin; los mantenimientos preventivo y correctivo, a los del evento en que
+   se imputan. El costo de la energía de una carga va al mes en que termina o en que la corta la falla,
+   como en `CCUM`, repartido entre las franjas que atraviesa la carga (ver *Contabilidad del vehículo
+   perdido*).
+
+Es la misma regla que ya usan `ECUM`, `NCUM` y `CCUM` (ver *Margen por carga*), y vale igual para las
+franjas que para los meses. Un auto que ingresa en una franja o un mes y se va en otro aporta a los
+dos: su ingreso a uno y su salida al otro. Por eso la identidad atendidos + arrepentidos + perdidos por
+falla = 100 % de los ingresos se cumple para el horizonte en conjunto —salvo por los autos que siguen
+en la estación al final— y no exactamente en cada franja y mes: la diferencia son los autos que están
+en la estación en el cambio. Se acepta a cambio de que cada mes se cierre con lo que pasó en él, sin
+reescribir meses ya cerrados.
 
 ---
 
