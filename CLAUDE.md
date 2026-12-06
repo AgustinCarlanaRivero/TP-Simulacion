@@ -63,6 +63,18 @@ entorno:
 - Antes de dar un cambio por terminado se comparan los dos notebooks celda por celda: misma cantidad de
   celdas y diferencias sólo en las de la tabla.
 
+**Regla: los dos notebooks se guardan con las salidas de la última ejecución completa de la versión local.**
+
+- Después de correr entera la versión local, sus salidas (`outputs` y `execution_count`, sin los
+  metadatos de tiempos de cada celda) se pegan en las celdas de código de los dos notebooks, en el mismo
+  cambio. En el de Colab, las celdas de entorno de la tabla quedan sin salida: la de la versión local
+  no es la que dan en Colab.
+- Sólo se pegan en celdas cuyo código es idéntico al que se ejecutó. Si una celda de código cambió
+  después de la corrida, se vuelve a correr antes de pegar. Un cambio sólo de markdown no obliga a
+  volver a correr.
+- Las salidas se pegan tal como salieron, errores incluidos: no se borra ni se omite la salida de una
+  celda que falló.
+
 **`KeyError` de joblib al cerrar el kernel local.** En Windows, al terminar una ejecución de la versión
 local pueden aparecer, fuera de cualquier celda, uno o varios `KeyError` con rutas
 `...\Temp\joblib_memmapping_folder_...` (uno por carpeta). Los produce joblib (backend `loky`) al borrar
