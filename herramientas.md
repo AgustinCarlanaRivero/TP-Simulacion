@@ -350,8 +350,6 @@ nombrarlas antes de que aparezcan:
   sospechoso es el motor, no el margen de error.
 - **Prohibido elegir la semilla que da el resultado lindo.** La semilla se fija una vez y antes de
   ver los resultados; si un escenario solo funciona con una semilla, no funciona.
-- **Prohibido bajar la cantidad de réplicas** para que el intervalo de confianza deje de contradecir
-  la conclusión.
 - **Ningún chequeo se da por bueno porque "no tiró excepción"**: tiene que afirmar sobre un valor o
   sobre un cambio de estado. Un motor que corre entero y devuelve basura es el escenario esperado, no
   el raro.

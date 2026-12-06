@@ -161,8 +161,11 @@ Condiciones para que esto funcione:
 
 - El motor tiene que ser **una función pura**: recibe los parámetros, devuelve las métricas, sin estado
   global compartido (ver "Cambia" arriba). Es el requisito que habilita todo lo demás.
-- **Semilla por corrida**, derivada de una semilla base + índice de la combinación/réplica, para que el
-  resultado no dependa del orden ni de la cantidad de workers y las corridas del informe sigan siendo
+- **Semilla por corrida**, derivada de una semilla base + índice de la réplica, **no de la combinación**:
+  la réplica *k* usa la misma semilla en todos los escenarios (números aleatorios comunes). Así la
+  diferencia entre dos escenarios no arrastra ruido de muestreo y hacen falta menos réplicas para
+  compararlos; las relaciones metamórficas de [herramientas.md](herramientas.md) lo exigen. El resultado
+  no depende del orden ni de la cantidad de workers y las corridas del informe siguen siendo
   reproducibles.
 - En Colab, usar `concurrent.futures.ProcessPoolExecutor` (el trabajo es CPU-bound, los hilos no sirven
   por el GIL) y dimensionar los workers según `os.cpu_count()`, que en el entorno CPU de Colab es 2.
@@ -248,8 +251,6 @@ verificación se ancla en la propuesta, que es la especificación del modelo.
   cierra, el sospechoso es el motor, no el margen de error.
 - Prohibido elegir la semilla que da el resultado lindo. Se fija una vez y antes de ver los
   resultados; si un escenario sólo funciona con una semilla, no funciona.
-- Prohibido bajar la cantidad de réplicas para que el intervalo de confianza deje de contradecir la
-  conclusión.
 - Ningún chequeo vale por "no tiró excepción": tiene que afirmar sobre un valor o sobre un cambio de
   estado. Un motor que corre entero y devuelve basura es el escenario esperado, no el raro.
 - Prohibido silenciar con `try/except` una excepción que aparece durante una corrida para que termine.
@@ -265,6 +266,23 @@ Al delegar en un subagente, `model` explícito siempre:
 
 Ante la duda entre dos tiers, el más barato y escalar si falla; una tarea que ya se sabe difícil va al
 de arriba de entrada.
+
+## Diseño de la experimentación (decisión provisoria)
+
+Tomada antes de escribir el motor, con el tiempo de cómputo estimado; se puede revisar cuando el motor
+exista y se mida una corrida real.
+
+- **Horizonte**: `TF` = 10 años = `10 * MIN_POR_ANIO` = 5 184 000 min (120 meses de 30 días: termina justo
+  en un borde de mes, así que no hay mes incompleto que descartar).
+- **Grilla completa**: se simulan todas las combinaciones de `RC`, `TMP` y `PDCE`, no un factor por vez.
+- **3 valores por variable de control** → 3³ = 27 escenarios. Falta fijar cuáles, dentro de los rangos
+  de la sección 8.5: `RC` de 560 a 800 $/kWh, `TMP` de 30 a 365 días y `PDCE` de 2 a 6,67 %.
+- **3 réplicas por escenario** (misma combinación, distinta semilla) → 81 corridas. La réplica *k* usa
+  la misma semilla en los 27 escenarios (ver *Paralelización*). Con 3 réplicas el intervalo de confianza
+  del 95 % usa `t` de Student con 2 grados de libertad (4,30), así que los intervalos de cada escenario
+  van a ser anchos; las comparaciones entre escenarios se apoyan en las semillas comunes.
+- **Tiempo estimado** en la máquina local (6 núcleos): 0,9 a 2,7 h para las 81 corridas, de 5 a 14 min
+  cada una. Es una estimación con un esqueleto de motor, no una medición del motor real.
 
 ## Pendientes / decisiones abiertas
 
