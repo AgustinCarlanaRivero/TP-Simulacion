@@ -265,10 +265,12 @@ los ingresos cierra en el horizonte, no exactamente en cada franja y mes.
 Reusar (está bien resuelto):
 
 - Pipeline de ajuste de FDPs con `fitter`: histograma → `Fitter().fit()` → elección con el criterio de la
-  sección 4 del notebook (`ks_statistic` de la FDP truncada, empate según `n`, desempate por la media truncada y
-  `bic`) → `obtener_dist()`.
+  sección 4 del notebook (sólo FDPs con la inversa programada en `scipy`, `ks_statistic` de la FDP truncada,
+  empate según `n`, desempate por la media truncada y `bic`) → `obtener_dist()`.
 - `rvs_truncado(dist, data)`: muestreo por transformada inversa **truncado** al rango observado
-  (`cdf(min)`–`cdf(max)`), para no generar valores fuera del dominio real.
+  (`cdf(min)`–`cdf(max)`), para no generar valores fuera del dominio real. En el motor se sortea igual pero
+  **en bloque** (`SorteosEnBloque`, sección 9.2): una llamada a `ppf` por bloque y no por valor, sin aproximar
+  la inversa.
 - Estructura general del loop evento a evento y de los acumuladores.
 
 Resultados ya obtenidos en el TP 4 (como referencia, pero pueden ser re-derivados): `TC` → `gumbel_r(loc=84.39, scale=60.19)`
