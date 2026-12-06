@@ -8,9 +8,9 @@ y análisis económico.
 - Propuesta aprobada: [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md) — fuente de verdad del modelo
   (variables, eventos, condiciones). Si se corrige el modelo, se corrige ahí.
 - Base de código del TP 4: [TP 4 Simu.ipynb](TP%204%20Simu.ipynb) — ajuste de FDPs + motor evento a evento simple.
-
-**Título:** *Estudio de la eficiencia técnica, operativa y financiera en la infraestructura de una
-estación de carga de vehículos eléctricos a través de la simulación de eventos discretos en CABA.*
+- Teoría de la cátedra: [Teoría/README.md](Teor%C3%ADa/README.md) — índice de los apuntes, con un resumen
+  de cada uno y su relevancia para el TP (qué documento respalda cada parte del modelo y qué no cubre
+  la teoría).
 
 Equipo: Carlana Rivero, Loglen, Millán, Ojeda Cabrera.
 
@@ -29,8 +29,8 @@ Equipo: Carlana Rivero, Loglen, Millán, Ojeda Cabrera.
   informe técnico universitario: claro y ordenado, **sin tono de tutorial** ni explicaciones didácticas.
 - No inventar datos. Si falta un dato, se adopta un supuesto razonable y se lo deja **explicitado en el
   notebook** (celda markdown corta con la suposición y su justificación).
-- La nomenclatura del código debe coincidir con la de la propuesta (siglas en mayúscula, ver tablas de
-  abajo). Si se cambia una sigla o su significado, actualizar también la propuesta.
+- La nomenclatura del código debe coincidir con la de la propuesta (siglas en mayúscula). Si se cambia
+  una sigla o su significado, actualizar también la propuesta.
 
 ### Versión local del notebook
 
@@ -85,180 +85,21 @@ investiga.
 
 ## Modelo a simular
 
-Metodología: **evento a evento**, avance al próximo evento por mínimo de la TEF.
+La especificación del modelo está entera en [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md): metodología,
+complejidades, clasificación de variables (datos, control, resultado, estado, TEF, auxiliares y
+constantes), TEI con sus condiciones, arrepentimiento, falla con un auto cargando, Análisis de
+Expansión, cierre de mes e imputación a franja y mes. **Leerla antes de tocar el motor**: las siglas del
+código son las de ahí. Acá va sólo lo que la propuesta no dice:
 
-### Complejidades respecto de lo visto en clase
-
-1. **Demanda por franja horaria**: 6 FDPs de intervalo entre arribos (3 franjas × semana / fin de semana).
-   Franjas: 08:00–12:59, 13:00–19:59, 20:00–07:59. El fin de semana va del viernes a las 20:00 al domingo a
-   las 19:59: la franja nocturna toma el tipo de día de la mañana en que termina (la del viernes es de fin
-   de semana y la del domingo, de semana). El cambio de franja **no es un evento**: el `IA` se
-   sortea con la FDP vigente al generarlo (un arribo puede caer en otra franja, sobre todo en la
-   nocturna) y los acumuladores por franja y el costo de energía se **prorratean** entre las franjas
-   que atraviesa cada tramo.
-2. **Crecimiento a largo plazo**: curva de Gompertz `P(t) = K·e^(−b·e^(−c·t))` ajustada al parque de
-   EV/PHEV de CABA, con el techo `K` = parque de automóviles de CABA × mediana del máximo histórico de la
-   cuota de enchufables en las ventas de siete mercados maduros × 29 % que carga en estaciones (reemplaza a la
-   logística de la propuesta original, que proyectaba una saturación irrealmente rápida; ver la sección 2
-   del notebook). De ahí sale un **factor variable en el tiempo** que multiplica el IA generado
-   (`P(T=0) / P(T)`, sobre el stock: achica los IA rápido en la fase de aceleración y cada vez más lento
-   en la de desaceleración, hasta estabilizarse cuando el parque se satura).
-3. **Múltiples estaciones y cargadores con expansión dinámica**: arranca con 1 estación y 4 cargadores.
-   Cada mes ocurre un **Análisis de Expansión** que decide, por conveniencia económica, agregar un
-   cargador y/o construir una estación. Topes: `CC_MAX` (cargadores por estación) y `CE_MAX` (estaciones).
-   Cada estación tiene **su propio flujo de arribos** (`TPI(i)`, generado con la `IA` de la franja y el
-   tipo de día vigentes): no hay un arribo global que después elija estación. Al ocurrir el arribo a la
-   estación `i` se evalúa contra `PDCE` si el auto **efectivamente ingresa**; si no ingresa, es demanda
-   no capturada (competencia) y no genera cola ni cuenta como arrepentimiento — `CARRUM(i)` sólo cuenta
-   autos que ingresaron y se fueron por la cola única de la estación. Así la red capta `PDCE·CE` % de la demanda total, que es
-   lo que acota la condición de construcción de estación.
-4. **Fallas y mantenimiento**: cada cargador falla según `TFC` —el reloj de la falla corre sólo
-   mientras el cargador está en servicio— y queda fuera de servicio según `TRC`. Si la falla ocurre
-   con un auto cargando, ese auto **se pierde** (se va a la competencia): se cancela `TPC(i)(j)`,
-   baja `CA(i)` además de `CD(i)`, la carga no se factura pero su energía entregada sí computa como
-   costo (también en `CCUM`), y el auto va a `CAPF(i)`, no a `CARRUM(i)` ni a `PARR`.
-   Mantenimiento preventivo cada `TMP` días por estación, que **repara los cargadores fallados** y
-   **recalcula la próxima falla** de cada cargador.
-5. **Estructura de costos dinámica**: precio de energía por franja (pico/valle), mantenimiento,
-   cargos mensuales de la tarifa (fijo, potencia contratada y potencia adquirida) imputados en el
-   cierre de cada mes, y amortización por minuto de la inversión por cargador (`CPN`) y por estación
-   (`CEN`), incluida la red de `T = 0`. El pago de `CPN`/`CEN` no se registra aparte: contaría dos
-   veces la inversión.
-
-### Clasificación de variables (usar estos nombres en el código)
-
-**Datos (FDPs)**
-
-| Sigla | Significado |
-|---|---|
-| `IAS1` / `IAS2` / `IAS3` | Intervalo entre arribos, día de semana, franjas 08–13 / 13–20 / 20–08 (min) |
-| `IAF1` / `IAF2` / `IAF3` | Ídem fin de semana (min) |
-| `TC` | Tiempo de carga de un vehículo (min) |
-| `TFC` | Tiempo hasta el fallo de un cargador, desde su reparación hasta que vuelve a fallar (min) |
-| `TRC` | Tiempo para reparar un cargador (min) |
-
-**Control** — `RC` (recaudación por carga, $/kWh), `TMP` (días entre mantenimientos preventivos),
-`PDCE` (% de demanda a capturar por estación, aplicado como probabilidad de ingreso en cada arribo).
-
-**Resultado** — por franja horaria `(i)` y mes `(m)` (`BM(i)(m)`, `PTO(i)(m)`, …) y su promedio:
-`BM`/`BMP` (beneficio mensual), `PTO`/`PTOP`
-(% tiempo ocioso), `PEC`/`PECP` (% espera en cola), `PPS`/`PPSP` (permanencia en el sistema),
-`PARR`/`PARRP` (% arrepentimiento), `PDC`/`PDCP` (% disponibilidad de cargadores), `PAPF`/`PAPFP`
-(% autos perdidos por falla). En los resultados `(i)` es la franja, no la estación, y `(m)` el mes de
-30 días. Sólo cuentan los **meses completos**: el mes que corta `TF` se descarta de todo, `BM` incluido.
-Los promedios son **total del horizonte sobre total del horizonte**: Σ numeradores / Σ denominadores
-sobre todas las franjas y meses (p. ej. `PARRP` = arrepentidos totales / ingresos totales). `BM` es un
-monto: las franjas de un mes se suman y `BMP` = beneficio total / cantidad de meses completos.
-
-**Estado** — `CA(i)` autos en la estación `i` (cargando + en la cola única), `CD(i)` cargadores
-disponibles (instalados y no fallados), `CC(i)` cargadores por estación, `CE` cantidad de estaciones.
-
-**TEF** — `TPI(i)` (uno por estación, no uno global), `TPC(i)(j)`, `TPAE`, `TPIC(i)`, `TPCE` (global, sin índice), `TPFC(i)(j)`, `TPRC(i)(j)`, `TPMP(i)`.
-
-**Auxiliares** — `CARRUM(i)` (arrepentidos del último mes), `ECP` (energía cargada promedio del
-último mes, `ECUM / NCUM`), `CCP` (costo por carga promedio del último mes, `CCUM / NCUM`), `ECUM`
-(energía de las cargas completadas en la red en el último mes), `CCUM` (costo de toda la energía
-entregada en la red en el último mes, incluida la de las cargas cortadas por falla), `NCUM` (cargas
-completadas en la red en el último mes), `CCR` (cargadores de la red, `Σ CC(i)`, instalados al momento
-del Análisis de Expansión, fallados incluidos), `CPAACUM` (promedio de autos atendidos por cargador en
-el último mes, `NCUM / CCR`; atendidos son los que completaron la carga), `CAPF(i)` (autos perdidos por
-falla, acumulado de toda la corrida), `ICC(i)(j)` (instante de comienzo de la carga en curso),
-`PU` (paciencia del usuario que llega, `FI·TC`), `EEU` (espera estimada por el usuario que llega),
-`CTC(i)(j)` (`TC` del auto en la posición `j` de la cola de la estación `i`; `j` es posición en la cola,
-no cargador; longitud `max(0, CA(i) − CD(i))`), `MCCUM(i)` (máximo de cargadores cargando a la vez en el
-último mes), `PAUM(i)` (potencia adquirida del último mes, `PNC · MCCUM(i)`), `MEC` (mes en curso,
-`⌊T / MIN_POR_MES⌋` en el último cierre de mes).
-Seguro surjan más.
-
-**Constantes** — `CC_MAX` (10; fuente: https://www.mdpi.com/2071-1050/14/17/11033), `CE_MAX` (15,
-una estación por comuna de CABA), `CPN` (costo
-puesto nuevo: $2 499 500), `CEN` (costo estación nueva con 4 cargadores: $11 348 000), `TIC` (tiempo de
-instalación de cargador: 13,4 días = 19 296 min; tiempo de obra promedio de los proyectos sólo Nivel 2
-de Puget Sound Energy 2025, ver sección 8.1), `PNC` (potencia nominal del cargador de referencia,
-monofásico de 220 V y 32 A: 7,04 kW), `PCT` (potencia contratada por estación: `PNC · CC_MAX` = 70,4 kW, Tarifa 3), `TCE`
-(tiempo de construcción de estación: 12 meses = 518 400 min, con el mes de 30 días como convención;
-escenario mejorado de Atlas Public Policy 2026, contrastado con CPUC D.24-09-020, ver sección 8.1),
-`PUNEN` (% de usuarios que no esperan nunca: 31 %), `FI` (factor de impaciencia: `41,7 / TCP`), `TCP`
-(tiempo de carga promedio: `E[TC]` truncado). `FI` y `TCP` son fijos pero se calculan al reajustar la
-FDP de `TC` en el TP final: no se reciclan los valores del TP 4.
-`TIC` y `TCE` son los tiempos de obra entre la decisión del Análisis de Expansión y el evento que suma
-la capacidad. `TRIC` y `TRIE` (tiempos en que la dirección espera recuperar la inversión en un cargador
-y en una estación, en meses) dividen a `CPN` y `CEN` en las condiciones de expansión; como supuesto se
-igualan a los tiempos de obra: `TRIC = TIC / MIN_POR_MES` ≈ 0,45 y `TRIE = TCE / MIN_POR_MES` = 12. El resto de la estructura de costos (tarifa T3
-de Edenor, amortización, mantenimiento preventivo y correctivo) y los rangos de las variables de control
-están en la sección 8 del notebook. Seguro surjan más.
-
-### Eventos y condiciones
-
-| Evento (no condicionado) | Evento condicionado que dispara | Condición |
-|---|---|---|
-| Ingreso de auto a estación `(i)` | Carga en cargador `(i)(j)` | `R1 < PDCE/100 && CA(i) ≤ CD(i)` |
-| Carga en cargador `(i)(j)` | Carga en cargador `(i)(j)` | `CA(i) ≥ CD(i)` |
-| Análisis de Expansión | Instalación de nuevo cargador `(i)` | `TPIC(i) = HV && CC(i) < CC_MAX && CARRUM(i)·(RC·ECP − CCP) > CPN / TRIC` |
-| Análisis de Expansión | Construcción de nueva estación | `TPCE = HV && CE < CE_MAX && PDCE·CE < 100 && CPAACUM·4·(RC·ECP − CCP) > CEN / TRIE` |
-| Falla de cargador `(i)(j)` | Reparación de cargador `(i)(j)` | `TPRC(i)(j) = HV` |
-| Reparación de cargador `(i)(j)` | Carga en cargador `(i)(j)` | `CA(i) ≥ CD(i)` |
-| Instalación de nuevo cargador `(i)` | Carga en cargador `(i)(j)` | `CA(i) ≥ CD(i)` |
-| Mantenimiento preventivo `(i)` | Carga en cargador `(i)(j)` | `CA(i) ≥ CD(i)` |
-| Construcción de nueva estación | — | — |
-
-El arrepentimiento (balking) **no va en la TEI**: es una rama de la rutina del Ingreso, igual que el
-filtro `PDCE`, y se decide **antes de actualizar el estado**. Si al llegar `CA(i) ≥ CD(i)`, el usuario
-se va si `R2 < PUNEN/100 || PU ≤ EEU`, con `q = CA(i) − CD(i)`. El arrepentido **nunca entra a la
-cola**: no toca `CA(i)`, suma a `CARRUM(i)` y la rutina termina sin evaluar condicionados.
-
-Los eventos que suman capacidad (Reparación, Instalación y Mantenimiento preventivo) enganchan al
-primero de la cola si hay cola: repiten la condición del fin de carga, con `CD(i)` ya actualizado; el
-Mantenimiento preventivo puede devolver varios cargadores a servicio de una vez, así que evalúa la
-condición una vez por cada cargador que vuelve a servicio. La Instalación agenda además `TPFC(i)(j)`
-del cargador nuevo. La Construcción no dispara ninguna carga porque la estación nace
-vacía (`CA(i) = 0`), pero agenda los eventos propios de la estación que crea: `TPI(i)`, `TPFC(i)(j)`
-de cada uno de sus **4 cargadores** (la cantidad que supone `CPAACUM·4` en su condición) y `TPMP(i)`.
-
-Cadena de falla: **instalación → fallo, fallo → reparación, reparación → fallo**. La Falla no agenda
-la falla siguiente (mientras el cargador está fuera de servicio, `TPFC(i)(j) = HV`); la agendan la
-Reparación, la Instalación y el Mantenimiento preventivo, que además repara los fallados
-(`TPRC(i)(j) = HV` y `CD(i)` queda en `CC(i)`) sin sacar de servicio a ninguno. La Falla tampoco
-dispara ninguna carga condicionada aunque se lleve un auto: `CA(i)` y `CD(i)` bajan juntos y el
-invariante `autos cargando = min(CA(i), CD(i))` se sostiene solo.
-
-El Análisis de Expansión, como parte de su actualización de estado, cierra el mes: calcula
-`ECP = ECUM / NCUM`, `CCP = CCUM / NCUM` y `CPAACUM = NCUM / CCR`, evalúa las condiciones y después
-**resetea `CARRUM(i)`, `ECUM`, `CCUM` y `NCUM`**: son acumuladores del último mes y si no vuelven a
-cero crecen de forma monótona y las condiciones de expansión se vuelven cada vez más fáciles de
-cumplir. `RC·ECP − CCP` es el margen energético por carga vendida con los valores de la simulación
-(recaudación del mes menos el costo de toda su energía, sobre las cargas completadas), no con
-promedios del dataset; la instalación lo aplica a los arrepentidos aunque sus cargas sean más cortas,
-porque es el dato que tiene quien aprueba la inversión. El margen del mes se compara con la inversión
-dividida por su horizonte de recupero (`CPN / TRIC`, `CEN / TRIE`): se aprueba si, al ritmo del último
-mes, la inversión se recupera en ese plazo. Una carga completada suma en el mes en que
-termina; una cortada por falla suma su costo en el mes de la falla. El caso `NCUM = 0` no se
-contempla. Al disparar cada expansión agenda
-`TPIC(i) = T + TIC` y `TPCE = T + TCE`, que son los tiempos de obra que les dan sentido a las guardas
-`TPIC(i) = HV` y `TPCE = HV` ("no hay obra pendiente").
-
-**Cierre de mes** (facturación; no es el cierre de los acumuladores de expansión del Análisis de
-Expansión). No es un evento ni va en el Análisis de Expansión: **todas las rutinas de eventos**, antes
-de actualizar su estado, comparan `⌊T / MIN_POR_MES⌋` con `MEC`, y si cambió cierran el mes: imputan a
-cada estación construida `CFM + CPC·PCT` por el mes completo (aunque se haya construido en ese mes; no
-se prorratea por minuto) y `CPA·PAUM(i)`; calculan el beneficio del mes (recaudación − energía −
-mantenimiento − amortización − cargos mensuales), con los cargos mensuales repartidos entre las
-franjas por sus horas (5, 7 y 12 de 24) para `BM(i)(m)` y la amortización prorrateada por tramo con
-`minutos_por_franja`; vuelven `MCCUM(i)` a
-`min(CA(i), CD(i))` y avanzan `MEC`. `MCCUM(i)` se actualiza al empezar cada carga. Un evento en
-`T = k·MIN_POR_MES` ya es del mes nuevo (primero se cierra el anterior). El primer Análisis de
-Expansión es en `T = MIN_POR_MES` y los siguientes cada mes, así que todo mes empieza con un evento en su
-borde: el tramo `[T_anterior, T)` que termina ahí es del mes que se cierra y se acumula antes del
-cierre, y **ningún tramo entre eventos atraviesa un cambio de mes** (el motor lo verifica con una
-aserción; no hace falta cortar los tramos por mes, sólo por franja).
-
-**Imputación a franja y mes** (vale igual para las dos). Lo que se acumula por tiempo (tiempo ocioso,
-disponibilidad, permanencia, amortización) va tramo a tramo, prorrateado entre franjas. Lo que se
-cuenta por evento va a la franja y el mes del instante del evento: ingreso y arrepentimiento, a los del
-ingreso; pérdida por falla, a los de la falla; carga completada y su recaudación, a los de su fin. El
-costo de la energía de una carga va al mes en que termina o la corta la falla (como `CCUM`), repartido
-entre las franjas que atraviesa. Consecuencia aceptada: atendidos + arrepentidos + perdidos = 100 % de
-los ingresos cierra en el horizonte, no exactamente en cada franja y mes.
+- Techo `K` de la Gompertz: parque de automóviles de CABA × mediana del máximo histórico de la cuota de
+  enchufables en las ventas de siete mercados maduros × 29 % que carga en estaciones (sección 2 del
+  notebook).
+- El caso `NCUM = 0` en el Análisis de Expansión no se contempla.
+- Nombres del código sin sigla en la propuesta: `MIN_POR_MES` (43 200, mes de 30 días) y
+  `minutos_por_franja` (prorrateo de cada tramo entre franjas).
+- Dónde está cada cosa en el notebook: regresión energía–tiempo, sección 7; estructura de costos (tarifa
+  T3 de Edenor, amortización, mantenimiento preventivo y correctivo) y rangos de las variables de
+  control, sección 8 (tiempos de obra en 8.1, vidas útiles en 8.2); corrida sin vaciamiento, 10.3.
 
 ## Qué se reusa del TP 4 y qué cambia
 
@@ -287,15 +128,11 @@ Cambia (no copiar tal cual):
 
 - **Un solo IA global → 6 IAs por franja/tipo de día**, más el factor de crecimiento del parque. El reloj
   tiene que mapear `T` (minutos desde el inicio) a hora del día y tipo de día.
-- **Elección de servidor aleatoria** (`eleccion_server` usa `random.randrange`) → en el TP final **no hay
-  elección de estación ni de cargador**: cada estación tiene su propio `TPI(i)` y `PDCE` decide, arribo
-  por arribo, si el auto ingresa o se pierde; adentro, la estación atiende con **una única cola FCFS**
-  (el que espera toma el primer cargador que se libera). Decidido y justificado en la propuesta, con dos
-  supuestos explicitados ahí: cargadores homogéneos e intercambiables, y sin reserva de turno.
+- **Elección de servidor aleatoria** (`eleccion_server` usa `random.randrange`) → **no hay elección de
+  estación ni de cargador**: `TPI(i)` por estación, filtro `PDCE` y una única cola FCFS por estación (ver
+  la propuesta).
 - **Arrepentimiento hardcodeado** (`PORCENTAJE_ARREPENTIMIENTO = 0.93`, corte duro en ≥3 autos) →
-  reemplazado por **balking voluntario** en dos pasos: filtro `PUNEN` y comparación `PU > EEU`, con
-  `EEU = (q+1)·TCP/CD(i)`. `TC` pasa a sortearse **en el Ingreso**, no al empezar la carga, porque
-  `PU` lo necesita antes de decidir. Sin reneging. Ver la propuesta.
+  **balking voluntario** (`PUNEN` y `PU > EEU`), con `TC` sorteado en el Ingreso (ver la propuesta).
 - **~20 globals sueltos y `calculo_resultados` que solo imprime** → el motor debe **devolver** las
   métricas para poder correr escenarios y compararlos. Encapsular el estado (clase o dataclass).
 - **Regresión energía–tiempo**: el TP 4 hace `linregress(np.sort(tiempo), np.sort(energia))`, o sea ordena
@@ -304,7 +141,7 @@ Cambia (no copiar tal cual):
 - **`CCE`** en el TP 4 se calcula como `SCE[i]*100/CLL`, mezclando fórmula de porcentaje con un costo. En
   el TP final el resultado económico se define desde cero según la propuesta (`BM`, `BMP`).
 - **Horizonte**: `TF = 1_000_000` min (~1,9 años) alcanzaba para el TP 4. Acá tiene que cubrir la curva
-  logística (varios años) y los análisis de expansión mensuales.
+  de Gompertz (varios años) y los análisis de expansión mensuales.
 
 ## Paralelización (importante para el tiempo de cómputo)
 

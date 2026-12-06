@@ -160,22 +160,36 @@ Este modelo plantea varias complejidades, las cuales se detallan a continuación
 - **PARRP** (Porcentaje de Arrepentimiento Promedio)
 - **PDCP** (Porcentaje de Disponibilidad de Cargadores Promedio)
 - **PAPFP** (Porcentaje de Autos Perdidos por Falla Promedio)
+- **LIC** (Lista de Instantes de Instalación de Cargadores)
+- **LCE** (Lista de Instantes de Construcción de Estaciones)
 
-En los resultados, `(i)` es la franja horaria (1: 08:00–12:59, 2: 13:00–19:59, 3: 20:00–07:59, sin
-separar el tipo de día), no la estación, y `(m)` es el mes de 30 días, numerado desde 0 como `MEC`.
+En los resultados, `(i)` es la franja horaria y el tipo de día, las mismas seis combinaciones que
+las FDPs de IA: 1, 2 y 3 son las franjas 08:00–12:59, 13:00–19:59 y 20:00–07:59 de día de semana, y
+4, 5 y 6, las mismas de fin de semana (del viernes a las 20:00 al domingo a las 19:59). `(i)` no es la
+estación, y `(m)` es el mes de 30 días, numerado desde 0 como `MEC`.
 El modelo no es estacionario —la demanda crece con la curva de Gompertz y la red se expande—, así que
 los resultados se reportan mes a mes para mostrar su evolución. Sólo entran los **meses completos**
 del horizonte: si `TF` cae a mitad de un mes, ese mes no entra en `BM` ni en ningún otro resultado, ni
-en los promedios.
+en los promedios. La corrida termina en `TF` **sin vaciamiento**: la red no cierra, así que `TF` es el
+fin del horizonte de análisis y no un cierre del servicio, y los autos que quedan en las estaciones no
+se atienden. Ningún resultado necesita que cada ingreso tenga su salida, porque todo lo que depende del
+tiempo se acumula tramo a tramo.
 
 Los promedios se calculan como **total del horizonte sobre total del horizonte**. Cada resultado salvo
 `BM` es un cociente, y su promedio es la suma de sus numeradores en todas las franjas y los meses
 completos sobre la suma de sus denominadores: por ejemplo, `PARRP` es el total de arrepentidos del
 horizonte sobre el total de ingresos. Equivale a ponderar cada franja y cada mes por su denominador,
 de modo que un mes con poca demanda o pocos cargadores pesa en proporción y no hace falta fijar pesos.
-`BM` es un monto: las tres franjas de un mes se suman (`Σ BM(i)(m)` es el beneficio de la red en el mes
+`BM` es un monto: las seis franjas de un mes se suman (`Σ BM(i)(m)` es el beneficio de la red en el mes
 `m`), y `BMP` es el beneficio total del horizonte sobre la cantidad de meses completos. Qué se imputa a
 cada franja y mes está en *Imputación de los resultados a franja y mes*.
+
+`LIC` y `LCE` registran la evolución de la red: el instante `T` (en minutos) de cada evento
+Instalación de nuevo cargador y de cada evento Construcción de nueva estación, en el orden en que
+ocurren. No incluyen la red de `T = 0` ni los 4 cargadores con que nace cada estación nueva, que llegan
+con la construcción y no con una instalación. La decisión de cada expansión es la del Análisis de
+Expansión anterior, en `T − TIC` y `T − TCE`. Como el resto de los resultados, sólo registran los
+eventos de los meses completos.
 
 #### Estado
 
@@ -470,7 +484,8 @@ de 30 días como convención), con `MEC`, el mes en curso. Si cambió, cierran e
 2. Calculan el beneficio del mes: la recaudación de las cargas completadas en el mes, menos el costo de
    toda la energía entregada, el mantenimiento preventivo y correctivo, la amortización del mes y los
    cargos del punto 1. Para `BM(i)`, los cargos mensuales, que se imputan de una sola vez, se reparten
-   entre las franjas en proporción a las horas de cada una en el día (5, 7 y 12 de 24); el resto de
+   entre las franjas en proporción a los minutos de cada una en el mes (un mes de 30 días no tiene
+   una cantidad entera de semanas, así que la parte del fin de semana cambia de un mes a otro); el resto de
    los componentes se asigna a las franjas en las que ocurre, y la amortización, que corre por minuto,
    se prorratea entre las franjas que atraviesa cada tramo, como los demás acumuladores.
 3. Vuelven `MCCUM(i)` a la cantidad de cargadores cargando en ese instante, `min(CA(i), CD(i))`, porque
@@ -504,9 +519,11 @@ Es la misma regla que ya usan `ECUM`, `NCUM` y `CCUM` (ver *Margen por carga*), 
 franjas que para los meses. Un auto que ingresa en una franja o un mes y se va en otro aporta a los
 dos: su ingreso a uno y su salida al otro. Por eso la identidad atendidos + arrepentidos + perdidos por
 falla = 100 % de los ingresos se cumple para el horizonte en conjunto —salvo por los autos que siguen
-en la estación al final— y no exactamente en cada franja y mes: la diferencia son los autos que están
-en la estación en el cambio. Se acepta a cambio de que cada mes se cierre con lo que pasó en él, sin
-reescribir meses ya cerrados.
+en las estaciones al cierre del último mes completo, porque la corrida termina sin vaciamiento— y no
+exactamente en cada franja y mes: la diferencia son los autos que están en la estación en el cambio.
+Se acepta a cambio de que cada mes se cierre con lo que pasó en él, sin reescribir meses ya cerrados.
+En el horizonte, la identidad exacta es ingresos = atendidos + arrepentidos + perdidos por falla +
+`Σ CA(i)` al cierre del último mes completo.
 
 ---
 
