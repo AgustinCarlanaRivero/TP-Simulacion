@@ -244,6 +244,15 @@ equivale a exigir recuperarla en un mes, y con los costos relevados la condició
 se cumplía nunca: exigía que cada cargador atendiera en el mes más cargas de las que caben en un mes de uso continuo. Como `TIC` es menor que un mes, la condición de
 instalación queda más exigente que con `CPN` entero.
 
+**Inversión y amortización.** El costo de la inversión entra en el beneficio mensual a través de la
+amortización: el valor que los cargadores y la infraestructura de cada estación pierden con el tiempo
+hasta llegar a cero al final de su vida útil. Se amortiza por minuto, desde que el cargador se instala
+o la estación se construye, y toda la red se amortiza, también la estación y los cargadores de
+`T = 0`. El pago de `CPN` o `CEN` cuando el Análisis de Expansión decide la expansión no se registra
+aparte como costo: sumarlo a la amortización contaría dos veces la misma inversión. `CPN` y `CEN` son
+los umbrales de las condiciones de expansión y la base de la amortización; las vidas útiles están en
+la sección 8.2 del notebook.
+
 En el **Ingreso de auto a una estación (i)**, `R1` es el número aleatorio uniforme en [0, 1) que se
 sortea en cada arribo y `PDCE` está expresado en porcentaje. Si `R1 ≥ PDCE / 100` el vehículo no
 ingresa a la estación: es demanda no capturada, no ocupa cargador, no hace cola y no cuenta como
@@ -431,6 +440,32 @@ ponderados por tiempo de los resultados por franja, y el costo de la energía, q
 franja, se calculan prorrateando cada tramo entre las franjas que atraviesa, en lugar de atribuirlo
 entero a una sola.
 
+**Cierre de mes.** Los cargos mensuales de la tarifa —el fijo (`CFM`), el de potencia contratada
+(`CPC`) y el de potencia adquirida (`CPA`)— y el beneficio mensual se calculan una vez por mes, con
+los datos de ese mes. El cambio de mes tampoco es un evento ni tiene TEF propia, y no se resuelve en
+el Análisis de Expansión, que no tiene que ver con la facturación: **todas las rutinas de eventos**,
+antes de su propia actualización de estado, comparan el mes de `T`, `⌊T / MIN_POR_MES⌋` (con el mes
+de 30 días como convención), con `MEC`, el mes en curso. Si cambió, cierran el mes `MEC`:
+
+1. Imputan a cada estación construida el cargo fijo y el de potencia contratada, `CFM + CPC * PCT`,
+   por el mes completo, también a la que se construyó durante ese mes: son cargos mensuales y no se
+   prorratean por minuto. Imputan además el de potencia adquirida, `CPA * PAUM(i)`, con
+   `PAUM(i) = PNC * MCCUM(i)`.
+2. Calculan el beneficio del mes: la recaudación de las cargas completadas en el mes, menos el costo de
+   toda la energía entregada, el mantenimiento preventivo y correctivo, la amortización del mes y los
+   cargos del punto 1. Para `BM(i)`, los cargos mensuales, que se imputan de una sola vez, se reparten
+   entre las franjas en proporción a las horas de cada una en el día (5, 7 y 12 de 24); el resto de
+   los componentes se asigna a las franjas en las que ocurre, y la amortización, que corre por minuto,
+   se prorratea entre las franjas que atraviesa cada tramo, como los demás acumuladores.
+3. Vuelven `MCCUM(i)` a la cantidad de cargadores cargando en ese instante, `min(CA(i), CD(i))`, porque
+   las cargas en curso siguen en el mes nuevo, y avanzan `MEC` al mes de `T`.
+
+`MCCUM(i)` se actualiza cada vez que empieza una carga en la estación `i`:
+`MCCUM(i) = max(MCCUM(i), min(CA(i), CD(i)))`. Un evento que ocurre exactamente en el borde,
+`T = k * MIN_POR_MES`, ya pertenece al mes nuevo: primero se cierra el anterior y después el evento
+actualiza su estado. Como el Análisis de Expansión ocurre una vez por mes, todo mes tiene al menos un evento y
+cada cambio de mes se detecta en el primer evento del mes nuevo.
+
 ---
 
 ## Variables Auxiliares mencionadas
@@ -450,6 +485,7 @@ entero a una sola.
 - **CTC(i)(j)** (Cola de Tiempos de Carga: `TC` del auto en la posición `j` de la cola única de la estación (i), sorteado en el Ingreso)
 - **MCCUM(i)** (Máxima cantidad de Cargadores Cargando a la vez en la estación (i) en el Último Mes)
 - **PAUM(i)** (Potencia Adquirida de la estación (i) en el Último Mes: `PNC · MCCUM(i)`, en kW; define el cargo por potencia adquirida del mes)
+- **MEC** (Mes En Curso: `⌊T / MIN_POR_MES⌋` en el último cierre de mes; cada rutina de evento lo compara con el mes de `T` para detectar el cambio de mes)
 
 ## Valores Fijos mencionados
 

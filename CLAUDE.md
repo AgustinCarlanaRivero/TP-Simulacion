@@ -108,7 +108,10 @@ Metodología: **evento a evento**, avance al próximo evento por mínimo de la T
    Mantenimiento preventivo cada `TMP` días por estación, que **repara los cargadores fallados** y
    **recalcula la próxima falla** de cada cargador.
 5. **Estructura de costos dinámica**: precio de energía por franja (pico/valle), mantenimiento,
-   amortización de infraestructura nueva, e inversión por cargador (`CPN`) y por estación (`CEN`).
+   cargos mensuales de la tarifa (fijo, potencia contratada y potencia adquirida) imputados en el
+   cierre de cada mes, y amortización por minuto de la inversión por cargador (`CPN`) y por estación
+   (`CEN`), incluida la red de `T = 0`. El pago de `CPN`/`CEN` no se registra aparte: contaría dos
+   veces la inversión.
 
 ### Clasificación de variables (usar estos nombres en el código)
 
@@ -146,7 +149,8 @@ falla, acumulado de toda la corrida), `ICC(i)(j)` (instante de comienzo de la ca
 `PU` (paciencia del usuario que llega, `FI·TC`), `EEU` (espera estimada por el usuario que llega),
 `CTC(i)(j)` (`TC` del auto en la posición `j` de la cola de la estación `i`; `j` es posición en la cola,
 no cargador; longitud `max(0, CA(i) − CD(i))`), `MCCUM(i)` (máximo de cargadores cargando a la vez en el
-último mes), `PAUM(i)` (potencia adquirida del último mes, `PNC · MCCUM(i)`).
+último mes), `PAUM(i)` (potencia adquirida del último mes, `PNC · MCCUM(i)`), `MEC` (mes en curso,
+`⌊T / MIN_POR_MES⌋` en el último cierre de mes).
 Seguro surjan más.
 
 **Constantes** — `CC_MAX` (10; fuente: https://www.mdpi.com/2071-1050/14/17/11033), `CE_MAX` (15,
@@ -215,6 +219,17 @@ termina; una cortada por falla suma su costo en el mes de la falla. El caso `NCU
 contempla. Al disparar cada expansión agenda
 `TPIC(i) = T + TIC` y `TPCE = T + TCE`, que son los tiempos de obra que les dan sentido a las guardas
 `TPIC(i) = HV` y `TPCE = HV` ("no hay obra pendiente").
+
+**Cierre de mes** (facturación; no es el cierre de los acumuladores de expansión del Análisis de
+Expansión). No es un evento ni va en el Análisis de Expansión: **todas las rutinas de eventos**, antes
+de actualizar su estado, comparan `⌊T / MIN_POR_MES⌋` con `MEC`, y si cambió cierran el mes: imputan a
+cada estación construida `CFM + CPC·PCT` por el mes completo (aunque se haya construido en ese mes; no
+se prorratea por minuto) y `CPA·PAUM(i)`; calculan el beneficio del mes (recaudación − energía −
+mantenimiento − amortización − cargos mensuales), con los cargos mensuales repartidos entre las
+franjas por sus horas (5, 7 y 12 de 24) para `BM(i)` y la amortización prorrateada por tramo con
+`minutos_por_franja`; vuelven `MCCUM(i)` a
+`min(CA(i), CD(i))` y avanzan `MEC`. `MCCUM(i)` se actualiza al empezar cada carga. Un evento en
+`T = k·MIN_POR_MES` ya es del mes nuevo (primero se cierra el anterior).
 
 ## Qué se reusa del TP 4 y qué cambia
 
