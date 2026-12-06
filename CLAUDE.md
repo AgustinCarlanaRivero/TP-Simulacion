@@ -16,8 +16,9 @@ Equipo: Carlana Rivero, Loglen, Millán, Ojeda Cabrera.
 
 ## Entregable y forma de trabajo
 
-- El entregable es **uno o varios notebooks** de Google Colab, que se ejecutan con el **MCP de Google
-  Colab** (el entorno de referencia es Colab, no local).
+- El entregable es **un solo notebook** de Google Colab, [TP Final Simu.ipynb](TP%20Final%20Simu.ipynb)
+  (datos y FDPs, motor y experimentación en el mismo archivo), con su versión local (ver *Versión local
+  del notebook*). Se ejecuta con el **MCP de Google Colab** (el entorno de referencia es Colab, no local).
   - El server está declarado en [.mcp.json](.mcp.json) (`colab-mcp`, oficial de Google) y se invoca
     como `python -m uv tool run git+https://github.com/googlecolab/colab-mcp`. Único requisito:
     `pip install uv` (el paquete de PyPI, no el instalador standalone) y aprobar el server del
@@ -270,4 +271,3 @@ de arriba de entrada.
 - Condición de instalación de cargador: con `TRIC = TIC` ≈ 0,45 meses exige recuperar `CPN` en menos de
   un mes: el umbral de `CARRUM(i)` es 2,24 veces (`1 / TRIC`) el de comparar con `CPN` entero. Verificar
   con el motor que sea alcanzable con la demanda proyectada; si no, revisar el supuesto de `TRIC`.
-- Cantidad de notebooks: uno solo, o separar "análisis de datos y FDPs" de "motor + experimentación".

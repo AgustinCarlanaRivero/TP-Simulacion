@@ -17,24 +17,27 @@ configurarla. Todo lo que optimiza el trabajo sobre codebases grandes es prematu
 |---|---|---|
 | **`colab-mcp`** | Es el eje del entregable | **Verificado** — conecta; ver abajo cómo se destraba |
 | **Skill `dataviz`** | Usar **antes** de escribir cualquier gráfico | Disponible, built-in |
-| **Validación del motor** (invariantes + caso M/M/c) | Adoptar — es lo que separa "corre" de "está bien" | Pendiente — con el motor |
+| **Validación del motor** (invariantes + caso M/M/c) | Adoptar — es lo que separa "corre" de "está bien" | Pendiente — sección 11, con el motor |
 | **La propuesta como spec externa** (EARS sobre la tabla de eventos) | Adoptar — sin ancla externa, la verificación copia los bugs del motor | Propuesto |
 | **Relaciones metamórficas** | Adoptar — es el oráculo que un simulador no tiene | Pendiente — con el motor |
 | **Reglas anti-trampa al verificar** | Adoptar en `CLAUDE.md` | **Adoptado** — *Reglas de trabajo* |
-| **Lógica pura fuera del notebook** | Adoptar al escribir el motor | Pendiente — habilita todo lo anterior |
-| **Réplicas + semilla** | Adoptar — reemplaza el número único por un IC | Pendiente |
+| **Funciones puras dentro del notebook**, con sus `assert` al lado | Adoptar — sin estado global, para paralelizar y verificar | **En curso** — auxiliares en la sección 9; motor pendiente (sección 10) |
+| **Réplicas + semilla** | Adoptar — reemplaza el número único por un IC | Pendiente — sección 12.1 |
 | **`WebSearch` / `WebFetch` para los pendientes de datos** | Usar, con fuente y fecha en el notebook | Disponible |
 | **Artifact** (+ `artifact-design`, `artifact-diagramming`) | Para el diagrama de eventos y para compartir escenarios | Disponible, built-in |
 | **Canario en `CLAUDE.md`** | Adoptar — cuesta una línea | **Adoptado** — *Reglas de trabajo* |
 | **Cambios quirúrgicos + objetivo verificable** | Adoptar a mano en `CLAUDE.md` | **Adoptado** — *Reglas de trabajo* |
-| **Notebooks en git** (`nbstripout` / `.py` aparte) | Adoptar si el `.ipynb` se versiona | **Instalado** — filtro activo; cada clon lo engancha aparte |
+| **Notebooks en git, con salidas** | Adoptar — es la regla de `CLAUDE.md` | **Adoptado** — ver *Notebooks en git* |
 | **Tiers de modelo al delegar** | Adoptar la regla | **Adoptado** — *Reglas de trabajo* |
 | **Corridas largas en background** | Técnica, cero setup | Disponible |
 | `fewer-permission-prompts`, `find-skills`, memoria de proyecto | Barato, tener a mano | Disponible |
 | Awesome Claude Code | Marcador, no se instala | Costo de contexto cero |
 | **Ponytail** | **No** — ver abajo | Evaluado |
-| Plugin *Claude Code Setup* | No todavía — no hay código que leer | Evaluado |
-| Mutation testing (`mutmut`) | No por ahora — la salvedad está abajo | Evaluado |
+| Motor en un `.py` aparte (`simulacion.py`) | **No** — el motor vive en el notebook | Descartado |
+| `nbstripout` | **No** — borra las salidas que los notebooks tienen que guardar | Descartado |
+| `pytest` / `hypothesis` y hook `Stop` | No — sin `.py` no hay suite que correr; se usan `assert` en el notebook | Descartado |
+| Plugin *Claude Code Setup* | No todavía — ver abajo | Evaluado |
+| Mutation testing (`mutmut`) | No — necesita un `.py` y una suite rápida | Evaluado |
 | Gherkin con runner (`behave` / `pytest-bdd`) | No — sí la tabla de casos de borde | Evaluado |
 
 ---
@@ -47,15 +50,17 @@ Corrido en esta máquina, no supuesto:
 |---|---|
 | `python` | 3.13.7, en el PATH |
 | `node` / `npx` | v22.19.0 / 10.9.3, en el PATH |
-| `uv` / `uvx` | Instalados por pip, **fuera del PATH** — viven en `%APPDATA%\Python\Python313\Scripts` |
-| `.claude/` | No existe todavía |
+| `uv` / `uvx` | Instalados por pip, **fuera del PATH** — viven en `%APPDATA%\Python\Python313\Scripts`; `python -m uv` responde |
+| `.venv` | Creado con `uv sync` sobre [pyproject.toml](pyproject.toml) (Python 3.13), para la versión local del notebook |
+| `.claude/` | Existe, con `settings.local.json` (permisos de esta máquina, no versionado) |
 
 Por eso el [.mcp.json](.mcp.json) **no** invoca `uvx` sino `python -m uv tool run`: el ejecutable de
 `uv` no está en el PATH, pero el paquete sí es importable desde el `python` que sí está. La primera
 versión parcheaba `env.PATH` con `%APPDATA%\Python\Python313\Scripts`, que ata el archivo versionado
 a la versión de Python y al sistema operativo de una máquina; `python -m uv` no. Contrapartida: `uv`
 tiene que estar instalado **con pip** (`pip install uv`), no con el instalador standalone. No hace
-falta tocar el PATH del sistema ni crear un virtualenv.
+falta tocar el PATH del sistema. El virtualenv sólo lo necesita quien ejecute la versión local del
+notebook (ver *Versión local del notebook* en `CLAUDE.md`); para Colab no hace falta.
 
 ---
 
@@ -79,9 +84,10 @@ del notebook en vez de intercalarlas con las de discusión.
 ## Gráficos: `dataviz` antes de la primera línea de `matplotlib`
 
 El TP tiene bastante más gráfico del que parece: seis histogramas de IA con su FDP ajustada
-superpuesta, el ajuste de `TC`, la regresión energía–tiempo rehecha sobre los pares reales, la curva
-logística contra la serie del parque EV, y después las series de resultados por franja (`BM`, `PTO`,
-`PEC`, `PARR`) y la comparación entre escenarios de `RC` / `TMP` / `PDCE`.
+superpuesta, los ajustes de `TC`, `TFC` y `TRC`, la recta energía–tiempo sobre los pares reales, las
+curvas logística y de Gompertz contra la serie del parque EV, y después las series de resultados por
+franja y mes (`BM`, `PTO`, `PEC`, `PPS`, `PARR`, `PDC`, `PAPF`) y la comparación entre escenarios de
+`RC` / `TMP` / `PDCE`.
 
 La skill `dataviz` se carga **antes** de escribir el código del gráfico, no después para arreglarlo.
 Dos ajustes propios de este entregable, que la skill no puede saber:
@@ -122,10 +128,12 @@ patrones con las cláusulas siempre en el mismo orden. Cada fila de la tabla de 
 como: **CUANDO** `<evento>`, **SI** `<condición>`, **ENTONCES** el sistema debe `<respuesta>`.
 
 El valor no es el formato, es lo que expone: **cada `SI` obliga a escribir también la rama falsa**.
-"Si `CA(i)(j) ≤ CC(i)`, entonces carga en el cargador" no dice qué pasa cuando la condición no se
-cumple — y ahí es justo donde vive el arrepentimiento, que `CLAUDE.md` ya marca como hardcodeado y
-sin justificar. Pasar las seis filas de la tabla por esta plantilla lleva media hora y devuelve la
-lista de condiciones que faltan definir, antes de que se conviertan en decisiones tomadas por
+La condición del Ingreso, `R1 < PDCE / 100 && CA(i) ≤ CD(i)`, tiene dos ramas falsas distintas: el
+auto que no pasa el filtro `PDCE` y se va a la competencia, y el que lo pasa pero encuentra los
+cargadores ocupados y decide entre la cola y el arrepentimiento. La propuesta las define en prosa,
+lejos de la tabla; la plantilla las pone al lado de la condición, que es donde se las busca al
+escribir la rutina. Pasar todas las filas de la tabla por esta plantilla lleva media hora y devuelve
+la lista de condiciones que faltan definir, antes de que se conviertan en decisiones tomadas por
 descuido adentro del motor.
 
 Tres huecos típicos de un modelo evento a evento que esta pasada saca a la luz:
@@ -134,32 +142,41 @@ Tres huecos típicos de un modelo evento a evento que esta pasada saca a la luz:
 - **Los empates en el mínimo de la TEF**: dos eventos con el mismo `T`. El orden de desempate cambia
   los resultados y casi nunca está especificado. El caso concreto y probable acá es el Análisis de
   Expansión cayendo en el mismo minuto que un arribo o que una reparación.
-- **Los bordes del calendario**: el cambio de franja a las 20:00, el paso de viernes a sábado, y el
-  fin de mes que dispara el Análisis de Expansión.
+- **Los bordes del calendario**: el cambio de franja a las 20:00, el paso de semana a fin de semana
+  el viernes a las 20:00 (y de vuelta el domingo a las 20:00), y el fin de mes (cada `MIN_POR_MES`)
+  que dispara el Análisis de Expansión.
 
 Conviene hacer esta pasada como **auditoría explícita de la propuesta**: pedir que se la lea buscando
 qué caso no está definido, en vez de asumir que está completa porque fue aprobada. Es una vez, y lo
 que devuelve alimenta directo la lista de pendientes de `CLAUDE.md`.
 
-### Etapa 0 — sacar la lógica pura del notebook
+### Etapa 0 — funciones puras, dentro del notebook
 
-En Colab todo tiende a un notebook monolítico con globals, que es exactamente el defecto que
-`CLAUDE.md` marca del TP 4 (~20 globals sueltos y `calculo_resultados` que solo imprime). Sin esta
-separación nada de lo que sigue se puede automatizar, y hay que decidirlo **al escribir el motor, no
-después**.
+El motor y toda la lógica del modelo viven **en el notebook**, no en un `.py` aparte. El entregable
+es el notebook y tiene que leerse y ejecutarse solo, en Colab; un módulo importado obligaría a subirlo
+a Drive junto con el notebook y dejaría la lógica del modelo fuera de lo que se entrega.
 
-Lo que es lógica pura y merece ser una función sin estado global:
+Lo que no se negocia es la otra mitad: **funciones sin estado global**. Un notebook monolítico con
+globals es exactamente el defecto que `CLAUDE.md` marca del TP 4 (~20 globals sueltos y
+`calculo_resultados` que solo imprime), y sin funciones puras no hay ni paralelización ni chequeos
+automáticos. Lo que es lógica pura y dónde está:
 
-- `rvs_truncado(dist, data)` — muestreo por transformada inversa acotado al rango observado.
-- El mapeo `T` (minutos desde el inicio) → `(franja, tipo de día)` y de ahí → qué FDP de IA usar.
-- El factor logístico `P(t) = K / (1 + A·e^(−r·t))` y cómo escala el IA generado.
-- La política de elección de estación (`PDCE`) y de cargador dentro de la estación.
-- Las dos condiciones de expansión de la tabla de eventos (cargador nuevo y estación nueva).
-- El cálculo de resultados a partir de los acumuladores: `BM`, `PTO`, `PEC`, `PPS`, `PARR`, `PDC`.
+- Muestreo por transformada inversa truncado al rango observado, en bloque (`SorteosEnBloque`, 9.2).
+- El mapeo `T` (minutos desde el inicio) → `(franja, tipo de día)` y de ahí → qué FDP de IA usar
+  (9.1).
+- El factor de crecimiento `P(0) / P(t)` de la Gompertz y cómo escala el IA generado (2.5).
+- El prorrateo de cada tramo entre franjas (9.3), el arrepentimiento (9.4) y los costos de operación
+  (9.5).
+- Pendiente, con el motor (sección 10): las dos condiciones de expansión de la tabla de eventos
+  (cargador nuevo y estación nueva) y el cálculo de resultados a partir de los acumuladores (`BM`,
+  `PTO`, `PEC`, `PPS`, `PARR`, `PDC`, `PAPF`).
 
-Forma concreta: un `simulacion.py` en el repo, importado desde el notebook. Da tres cosas gratis —
-diffs legibles en git, pruebas que corren localmente con `pytest` sin abrir Colab, y la posibilidad de
-que dos integrantes toquen el motor sin pisarse.
+Forma concreta: cada función se define en su celda y la celda siguiente (o la misma) la ejercita con
+`assert` sobre valores, con semilla fija. Es lo que ya hace la sección 9.
+
+Lo que se resigna al no tener `.py`: pruebas con `pytest` fuera del notebook, diffs de código limpios
+(el diff es el JSON del `.ipynb`) y la posibilidad de que dos integrantes toquen el motor a la vez sin
+pisarse. Lo último se compensa con la regla de cambios quirúrgicos y repartiendo secciones.
 
 ### Etapa 1 — invariantes adentro del motor
 
@@ -168,16 +185,23 @@ largas). Cada uno atrapa una familia entera de bugs:
 
 - El reloj **nunca retrocede**: el `T` nuevo es siempre ≥ al anterior.
 - Ningún TEF queda en el pasado después de avanzar el reloj.
-- **Conservación de autos**: arribos generados = atendidos + arrepentidos + en cola + en carga.
-- `CA(i)(j) ≥ 0` siempre, y un cargador en falla no atiende a nadie.
+- Ningún tramo entre dos eventos atraviesa un borde de mes (el Análisis de Expansión cae en cada
+  `k · MIN_POR_MES`).
+- **Conservación de autos**: ingresos = atendidos + arrepentidos + perdidos por falla + `Σ CA(i)` al
+  cierre del último mes completo (la identidad exacta de la sección 10.3, por la corrida sin
+  vaciamiento).
+- `CA(i) ≥ 0` y `CD(i) ≤ CC(i)` siempre; autos cargando = `min(CA(i), CD(i))`, y un cargador en falla
+  no atiende a nadie.
 - `CC(i) ≤ CC_MAX` y `CE ≤ CE_MAX` después de cada Análisis de Expansión.
-- Por cargador: tiempo ocioso + tiempo ocupado + tiempo fuera de servicio ≈ tiempo simulado.
+- Por cargador, desde su instalación: tiempo ocioso + tiempo ocupado + tiempo fuera de servicio =
+  tiempo transcurrido.
 
 ### Etapa 2 — el caso degenerado contra la teoría
 
 Es el único chequeo que dice que el motor está **bien**, no solo que es consistente consigo mismo. Se
-apaga todo lo que el TP agrega y se lo deja en un M/M/c: IA y TC exponenciales, una estación, `c`
-cargadores, sin fallas, sin mantenimiento, sin expansión, sin arrepentimiento y sin factor logístico.
+apaga todo lo que el TP agrega y se lo deja en un M/M/c: IA y TC exponenciales, una estación con
+`PDCE = 100`, `c` cargadores, sin fallas, sin mantenimiento, sin expansión, sin arrepentimiento y sin
+factor de crecimiento.
 Ahí `L`, `Lq`, `W` y `Wq` tienen fórmula cerrada (Erlang-C) y el simulador tiene que reproducirlas
 dentro del error de muestreo.
 
@@ -191,14 +215,19 @@ comparar, y ese es el problema clásico del software sin oráculo. La salida est
 resultado absoluto sino **cómo tiene que cambiar el resultado cuando se cambia una entrada**. Se corre
 el modelo dos veces con la misma semilla, moviendo un solo parámetro, y se verifica la dirección.
 
-Las que este modelo permite, todas derivables de la propuesta y no del código:
+Las que este modelo permite, todas derivables de la propuesta y no del código. Las de demanda,
+capacidad y `RC` se corren **con la expansión apagada**: con la expansión prendida, el Análisis de
+Expansión reacciona al cambio (más demanda ⇒ más cargadores ⇒ menos espera) y la dirección deja de
+estar garantizada.
 
-- Más cargadores (mayor `CC(i)`), a demanda igual ⇒ `PEC` y `PARR` **no aumentan**, `PTO` **no baja**.
-- Mayor demanda (factor logístico más grande, o sea IA más chicos) ⇒ `PARR` y `PEC` **no bajan**.
-- `RC` mayor con todo lo demás igual ⇒ `BM` **no baja** (la recaudación es lineal en `RC` y los costos
-  no dependen de él).
+- Más cargadores por estación, a demanda igual ⇒ `PEC` y `PARR` **no aumentan**, `PTO` **no baja**.
+- Mayor demanda (parque más grande en la Gompertz, o sea IA más chicos) ⇒ `PARR` y `PEC` **no bajan**.
+- `RC` mayor con todo lo demás igual ⇒ `BM` **no baja**: la recaudación es lineal en `RC`, los costos
+  no dependen de él y el arrepentimiento tampoco (`PU = FI · TC`). Con la expansión prendida no vale,
+  porque `RC` entra en las dos condiciones de expansión y una inversión más temprana baja el `BM` de
+  los meses siguientes; lo que sí vale ahí es que `LIC` y `LCE` **no tienen menos** expansiones.
 - `TMP` más largo (menos mantenimiento preventivo) ⇒ `PDC` **no sube**.
-- `TFC` más largo (fallas más espaciadas) ⇒ `PDC` **no baja**.
+- `TFC` más largo (fallas más espaciadas) ⇒ `PDC` **no baja** y `PAPF` **no sube**.
 
 Es la técnica que más bugs de contabilidad encuentra por hora invertida, porque no hace falta saber
 cuál es el número correcto: alcanza con saber para qué lado tiene que moverse. Y cuando una de estas
@@ -223,40 +252,32 @@ Una corrida es una realización de un proceso estocástico, no un resultado. Dos
 Además, el motor tiene que **devolver** las métricas (no imprimirlas) para que las réplicas se puedan
 barrer en un loop. Eso ya está pedido en `CLAUDE.md`; acá está el motivo concreto.
 
-### Etapa 5 — `pytest`, y `hypothesis` donde rinde
+### Etapa 5 — propiedades con `assert` en el notebook
 
-Recién cuando exista el `.py`. El property-based testing con `hypothesis` tiene dos objetivos ideales
-en este modelo, los dos función pura con dominio acotado:
+Sin `.py` no hay `pytest` ni `hypothesis`: las propiedades se chequean con `assert` en la celda de
+cada función, sobre una muestra grande sorteada con semilla fija. Dos objetivos ideales, los dos
+función pura con dominio acotado:
 
-- `rvs_truncado`: para cualquier distribución ajustada y cualquier muestra, el valor devuelto cae
-  siempre dentro de `[min(data), max(data)]`.
-- El mapeo hora → franja: las tres franjas particionan las 24 horas sin huecos ni solapes, para
-  cualquier `T`. El borde 20:00–07:59 cruza la medianoche y es donde va a estar el bug.
+- El muestreo truncado: para cada FDP ajustada, todo valor devuelto cae dentro de
+  `[min(data), max(data)]`.
+- El mapeo `T` → franja y tipo de día: las franjas particionan la semana sin huecos ni solapes. Los
+  bordes que cruzan la medianoche (20:00–07:59) y el cambio de tipo de día del viernes y el domingo a
+  las 20:00 son donde va a estar el bug, así que se prueban explícitamente además de la muestra.
 
-Lo que hace valiosa a la biblioteca por encima de escribir casos a mano es el **shrinking**: cuando
-encuentra una entrada que rompe la propiedad, la reduce automáticamente al caso mínimo que falla, así
-el bug llega ya minimizado.
+Lo que se pierde respecto de `hypothesis` es el *shrinking* (que reduce la entrada que falla al caso
+mínimo): si un `assert` falla, el caso se aísla a mano.
 
-Si las pruebas llegan a correr en pocos segundos, un hook `Stop` que las ejecute vale la pena (se
-configura con la skill `update-config`): a diferencia de una regla escrita en `CLAUDE.md`, que el
-modelo puede ignorar, el hook se ejecuta siempre. Tres detalles no negociables al escribirlo, porque
-los tres se descubren de la peor manera:
-
-1. Chequear `stop_hook_active` al entrar y salir sin hacer nada si ya viene de un bloqueo — sin eso,
-   loop infinito.
-2. Devolver `decision: "block"` para que la tarea no se cierre con las pruebas en rojo.
-3. Mandar **solo las fallas**, recortadas. Volcar la salida entera de `pytest` satura el contexto y el
-   agente pierde el hilo, que es justo lo contrario de lo que se buscaba.
-
-Antes de que exista el `.py` no hay nada que enganchar.
+También queda descartado el hook `Stop` que corría las pruebas al cerrar cada tarea: no hay una suite
+de segundos que enganchar, y ejecutar el notebook entero en cada cierre no es un chequeo barato.
 
 ---
 
 ## Los pendientes de datos: `WebSearch` / `WebFetch` con disciplina de fuente
 
-`CLAUDE.md` deja abiertos varios datos que no están en el dataset del TP 4: la serie del parque
-EV/PHEV de CABA, `TFC` y `TRC`, tarifas pico/valle, `CPN`, `CEN`, `CCP`, y el porcentaje de usuarios
-que carga en domicilio. Todos son buscables.
+Los datos que no estaban en el dataset del TP 4 ya se buscaron y están en el notebook: la serie del
+parque de CABA y el techo de la Gompertz (sección 2), `TFC` y `TRC` del dataset de Escocia (6), la
+tarifa T3 de Edenor (7.1), y `CPN`, `CEN`, tiempos de obra y costos de operación (8). La regla sigue
+para todo dato nuevo.
 
 La regla que hace que esto no rompa el "no inventar datos": **cada dato traído de afuera entra al
 notebook con su fuente y su fecha de consulta en la celda markdown de al lado**. Si no se consigue el
@@ -354,22 +375,20 @@ difícil va al de arriba de entrada.
 
 ## Notebooks en git
 
-El `.ipynb` versionado genera diffs ilegibles: los outputs y la metadata de ejecución cambian en cada
-corrida, y `TP 4 Simu.ipynb` ya pesa 266 KB en el repo. Con cuatro personas editando, cualquier merge
-sobre el notebook es un conflicto.
+Los notebooks se versionan **con las salidas** de la última ejecución completa de la versión local
+(regla de `CLAUDE.md`, *Versión local del notebook*): el corrector y los cuatro integrantes ven los
+mismos resultados sin ejecutar nada. El costo es el que se esperaba: diffs pesados, porque los
+outputs cambian en cada corrida, y cualquier merge sobre el `.ipynb` es candidato a conflicto.
 
-Dos medidas, en orden de rendimiento por esfuerzo:
+Las dos medidas que se habían planteado quedan descartadas:
 
-1. **El motor vive en un `.py`.** Es la misma decisión de la Etapa 0 de validación, y resuelve el 80%
-   del problema: lo que se mergea de verdad es código Python, no JSON con imágenes adentro.
-2. **`nbstripout`** como filtro de git, si igual se quiere versionar el notebook: limpia los outputs al
-   commitear y deja el diff en el texto de las celdas. Se instala una vez por clon.
+1. **El motor en un `.py`**: el motor vive en el notebook (Etapa 0).
+2. **`nbstripout`** como filtro de git: borra justamente las salidas que la regla obliga a guardar.
+   Con el filtro activo en un clon, ese integrante commitearía los notebooks sin salidas sin enterarse.
 
-   Hecho: `pip install nbstripout` + `python -m nbstripout --install --attributes .gitattributes`. El
-   `.gitattributes` queda versionado (`*.ipynb filter=nbstripout diff=ipynb`), pero la definición del
-   filtro vive en `.git/config`, que no se versiona: **cada integrante corre los dos comandos en su
-   clon**. Si no lo hace, git ignora el atributo sin avisar y commitea los outputs igual. Medido sobre
-   `TP 4 Simu.ipynb`: 266 KB en disco → 26 KB de contenido versionado.
+Lo que mitiga el costo sin herramientas: cambios quirúrgicos (un reformateo cambia el `.ipynb` entero),
+repartir secciones entre integrantes, y pegar las salidas en un solo commit después de la corrida
+completa, no celda por celda.
 
 Colab sigue siendo el entorno de referencia; esto es solo cómo entra el resultado a git.
 
@@ -393,7 +412,7 @@ los invariantes, así el mismo código sirve para el chequeo rápido y para la c
 | `find-skills` | Buscar una skill cuando aparezca una necesidad concreta, no antes |
 | Memoria de proyecto | Decisiones que no van al repo (por qué se descartó un enfoque, qué probó cada integrante) |
 | Awesome Claude Code | Índice curado, sin CLI ni instalación: catálogo para cuando haya una falla concreta que resolver |
-| `/code-review` | Sobre el `.py` del motor antes de entregar. Ojo: trabaja sobre el diff de git, así que no ve lo que solo vive en Colab |
+| `/code-review` | Sobre el motor antes de entregar. Ojo: trabaja sobre el diff de git, así que ve el `.ipynb` como JSON con las salidas adentro; conviene pedirle que mire sólo las celdas de código de las secciones 9 y 10 |
 
 ---
 
@@ -419,13 +438,13 @@ Si en algún momento el motor empieza a crecer en capas, lo que corresponde es a
 ### Plugin *Claude Code Setup* — no todavía
 
 Es oficial de Anthropic y **read-only**: mira el codebase y sugiere hooks, skills y subagentes sin
-tocar nada. El problema es el de siempre: detecta el stack leyendo código, y hoy el repo tiene un
-notebook del TP anterior y dos markdown. Lo que devuelva va a ser genérico.
+tocar nada. El problema es el de siempre: detecta el stack leyendo código, y acá el código vive
+adentro de notebooks, no en módulos. Lo que devuelva va a ser genérico.
 
-Momento correcto: cuando exista el `simulacion.py`. Se corre una vez, se anota lo que sirva acá y se
-desinstala.
+Momento correcto, si se lo quiere probar: cuando el motor de la sección 10 esté escrito. Se corre una
+vez, se anota lo que sirva acá y se desinstala.
 
-### Mutation testing (`mutmut`) — no por ahora, y con una salvedad técnica
+### Mutation testing (`mutmut`) — no
 
 Es la única forma objetiva de saber si las pruebas **detectarían un bug** en vez de solo correr:
 introduce mutaciones en el código (`>` por `>=`, `+` por `-`, borrar una línea) y mide qué porcentaje
@@ -436,10 +455,10 @@ Queda afuera por costo: corre la suite entera una vez por mutante, y lo que hay 
 cubre antes y más barato con el caso M/M/c y las relaciones metamórficas, que además son material del
 informe. Con fecha de entrega, esa comparación no está cerca.
 
-La salvedad, por si alguien lo intenta igual: **apuntarlo solo a las funciones puras** de
-`simulacion.py`, nunca al loop de eventos. El mutation testing necesita una suite rápida y
-determinística, y una corrida de simulación no es ninguna de las dos cosas — los mutantes se
-cuelgan por timeout y el resultado no distingue un mutante sobreviviente del ruido estocástico.
+Con el motor en el notebook queda afuera también por forma: `mutmut` muta archivos `.py` y necesita
+una suite rápida y determinística que los ejercite, y acá no hay ni lo uno ni lo otro. Aun con un
+`.py`, el loop de eventos no serviría como blanco — los mutantes se cuelgan por timeout y el
+resultado no distingue un mutante sobreviviente del ruido estocástico.
 
 ### Gherkin con runner (`behave`, `pytest-bdd`) — no, pero sí la tabla
 
@@ -450,9 +469,9 @@ formato existe para que lo lea alguien que no programa, y acá los cuatro lector
 Lo que sí se usa es la idea del `Scenario Outline`: **una tabla de casos con sus valores de borde**,
 que es lo que empuja a probar `0`, `1`, el máximo y el máximo + 1 en vez de tres casos del medio. Para
 este modelo, esa tabla son las condiciones justo en el umbral: la de expansión exactamente igual a
-`CPN`, `CC(i)` en `CC_MAX`, `CE` en `CE_MAX`, la cola vacía, todos los cargadores en falla a la vez, y
-el minuto exacto del cambio de franja. Se escribe como una lista de casos en el notebook o como
-parametrización de `pytest`, sin runner de por medio.
+`CPN / TRIC`, `CC(i)` en `CC_MAX`, `CE` en `CE_MAX`, `PDCE * CE` en 100, la cola vacía, todos los
+cargadores en falla a la vez, y el minuto exacto del cambio de franja. Se escribe como una lista de
+casos en el notebook, recorrida con `assert`, sin runner de por medio.
 
 ### Pipelines spec-driven armados (ATDD, DAE, Spec Kit) y Ralph Wiggum — no
 
@@ -471,7 +490,7 @@ Cinco preguntas, en este orden, para no perder una tarde con cada herramienta qu
    Descarta la mitad en treinta segundos.
 2. **¿Se pisa con algo que ya está?** `CLAUDE.md` y `colab-mcp` ya cubren el proceso y el entorno. Lo
    que se superpone se paga dos veces.
-3. **¿El problema que resuelve ya lo tengo?** Con un notebook y un `.py`, todo lo que optimiza el
+3. **¿El problema que resuelve ya lo tengo?** Con dos notebooks gemelos y sin módulos aparte, todo lo que optimiza el
    trabajo sobre repos grandes es prematuro.
 4. **¿Qué cuesta tenerlo prendido?** Un índice de GitHub cuesta cero; un plugin deja su descripción en
    contexto en cada sesión. Un MCP puede costar poco o mucho — `colab-mcp` es el caso barato porque
