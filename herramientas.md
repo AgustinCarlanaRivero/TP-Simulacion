@@ -17,11 +17,11 @@ configurarla. Todo lo que optimiza el trabajo sobre codebases grandes es prematu
 |---|---|---|
 | **`colab-mcp`** | Es el eje del entregable | **Verificado** — conecta; ver abajo cómo se destraba |
 | **Skill `dataviz`** | Usar **antes** de escribir cualquier gráfico | Disponible, built-in |
-| **Validación del motor** (invariantes + caso M/M/c) | Adoptar — es lo que separa "corre" de "está bien" | Pendiente — sección 11, con el motor |
+| **Validación del motor** (invariantes + caso M/M/c) | Adoptar — es lo que separa "corre" de "está bien" | **Escrita** — sección 11; falta ejecutarla en el notebook |
 | **La propuesta como spec externa** (EARS sobre la tabla de eventos) | Adoptar — sin ancla externa, la verificación copia los bugs del motor | Propuesto |
-| **Relaciones metamórficas** | Adoptar — es el oráculo que un simulador no tiene | Pendiente — con el motor |
+| **Relaciones metamórficas** | Adoptar — es el oráculo que un simulador no tiene | **Escritas** — sección 11.5; falta ejecutarlas en el notebook |
 | **Reglas anti-trampa al verificar** | Adoptar en `CLAUDE.md` | **Adoptado** — *Reglas de trabajo* |
-| **Funciones puras dentro del notebook**, con sus `assert` al lado | Adoptar — sin estado global, para paralelizar y verificar | **En curso** — auxiliares en la sección 9; motor pendiente (sección 10) |
+| **Funciones puras dentro del notebook**, con sus `assert` al lado | Adoptar — sin estado global, para paralelizar y verificar | **Adoptado** — auxiliares en la sección 9 y motor en la 10 |
 | **Réplicas + semilla** | Adoptar — reemplaza el número único por un IC | Pendiente — sección 12.1 |
 | **`WebSearch` / `WebFetch` para los pendientes de datos** | Usar, con fuente y fecha en el notebook | Disponible |
 | **Artifact** (+ `artifact-design`, `artifact-diagramming`) | Para el diagrama de eventos y para compartir escenarios | Disponible, built-in |
@@ -226,7 +226,9 @@ estar garantizada.
   no dependen de él y el arrepentimiento tampoco (`PU = FI · TC`). Con la expansión prendida no vale,
   porque `RC` entra en las dos condiciones de expansión y una inversión más temprana baja el `BM` de
   los meses siguientes; lo que sí vale ahí es que `LIC` y `LCE` **no tienen menos** expansiones.
-- `TMP` más largo (menos mantenimiento preventivo) ⇒ `PDC` **no sube**.
+- `TMP` más largo (menos mantenimiento preventivo) ⇒ `PDC` **no sube**, con `TFC` exponencial. Con la
+  `exponweib` ajustada (tasa de falla decreciente) no está garantizada: el preventivo recalcula la
+  próxima falla también de los cargadores que funcionan, y eso puede adelantarla (sección 11.5).
 - `TFC` más largo (fallas más espaciadas) ⇒ `PDC` **no baja** y `PAPF` **no sube**.
 
 Es la técnica que más bugs de contabilidad encuentra por hora invertida, porque no hace falta saber

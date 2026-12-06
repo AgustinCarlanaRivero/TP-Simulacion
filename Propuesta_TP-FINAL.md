@@ -148,14 +148,14 @@ Este modelo plantea varias complejidades, las cuales se detallan a continuación
 
 - **BM(i)(m)** (Beneficio Mensual por franja horaria y mes)
 - **PTO(i)(m)** (Porcentaje de Tiempo Ocioso por franja horaria y mes)
-- **PEC(i)(m)** (Porcentaje de Espera en Cola por franja horaria y mes)
+- **PEC(i)(m)** (Promedio de Espera en Cola por franja horaria y mes, en minutos)
 - **PPS(i)(m)** (Promedio de Permanencia en el Sistema por franja horaria y mes)
 - **PARR(i)(m)** (Porcentaje de Arrepentimiento por franja horaria y mes)
 - **PDC(i)(m)** (Porcentaje de Disponibilidad de Cargadores por franja horaria y mes)
 - **PAPF(i)(m)** (Porcentaje de Autos Perdidos por Falla por franja horaria y mes)
 - **BMP** (Beneficio Mensual Promedio)
 - **PTOP** (Porcentaje de Tiempo Ocioso Promedio)
-- **PECP** (Porcentaje de Espera en Cola Promedio)
+- **PECP** (Promedio de Espera en Cola Promedio, en minutos)
 - **PPSP** (Promedio de Permanencia en el Sistema Promedio)
 - **PARRP** (Porcentaje de Arrepentimiento Promedio)
 - **PDCP** (Porcentaje de Disponibilidad de Cargadores Promedio)
@@ -184,6 +184,26 @@ de modo que un mes con poca demanda o pocos cargadores pesa en proporción y no 
 `m`), y `BMP` es el beneficio total del horizonte sobre la cantidad de meses completos. Qué se imputa a
 cada franja y mes está en *Imputación de los resultados a franja y mes*.
 
+**Definición de cada resultado.** Cada resultado sale de los acumuladores por franja y mes (ver
+*Acumuladores de resultados*):
+
+| Resultado | Fórmula | Unidad |
+|---|---|---|
+| `BM(i)(m)` | `REC − CEE − CMPR − CMC − AMO − CTM` | $ |
+| `PTO(i)(m)` | `100 · STO / STD` | % |
+| `PEC(i)(m)` | `SEC / (CI − CARR)` | min |
+| `PPS(i)(m)` | `SPS / (CI − CARR)` | min |
+| `PARR(i)(m)` | `100 · CARR / CI` | % |
+| `PDC(i)(m)` | `100 · STD / STI` | % |
+| `PAPF(i)(m)` | `100 · CPF / CI` | % |
+
+`PEC` y `PPS` son los promedios de la cátedra: el denominador son los autos que entraron a la estación,
+los ingresos menos los arrepentidos, como el `CLL` del TP 4. `PTO` mide el ocio sobre el tiempo de los
+cargadores **en servicio**: los fallados no cuentan como ociosos ni entran en la base, porque lo que les
+pasa ya lo mide `PDC`. Así `PTO` mide sobredimensionamiento y `PDC`, indisponibilidad técnica, sin que
+una falla larga baje el `PTO` de una estación vacía. Si un denominador es cero en una franja y mes, el
+resultado de esa franja y mes queda indefinido.
+
 `LIC` y `LCE` registran la evolución de la red: el instante `T` (en minutos) de cada evento
 Instalación de nuevo cargador y de cada evento Construcción de nueva estación, en el orden en que
 ocurren. No incluyen la red de `T = 0` ni los 4 cargadores con que nace cada estación nueva, que llegan
@@ -202,14 +222,14 @@ eventos de los meses completos.
 
 ### TEF
 
-- **TPI(i)** (Tiempo de Próximo Ingreso por estación)
+- **TPI(i)** (Tiempo de Próximo Ingreso por estación; el primero, un `IA` después de construida la estación, también la de `T = 0`)
 - **TPC(i)(j)** (Tiempo de Próxima Carga por puesto y estación)
 - **TPAE** (Tiempo de Próximo Análisis de Expansión; el primero en `T = MIN_POR_MES`)
 - **TPIC(i)** (Tiempo de Próxima Instalación de Cargador por estación)
 - **TPCE** (Tiempo de Próxima Construcción de Estación)
 - **TPFC(i)(j)** (Tiempo de Próxima Falla de Cargador)
 - **TPRC(i)(j)** (Tiempo de Próxima Reparación de Cargador)
-- **TPMP(i)** (Tiempo de Próximo Mantenimiento Preventivo por estación)
+- **TPMP(i)** (Tiempo de Próximo Mantenimiento Preventivo por estación; el primero, `TMP` días después de construida la estación)
 
 ---
 
@@ -238,6 +258,12 @@ concreta al cabo del tiempo de obra correspondiente: `TPIC(i) = T + TIC` para la
 cargador y `TPCE = T + TCE` para la construcción de una estación. Esos dos tiempos de obra son los
 que le dan sentido a las guardas `TPIC(i) = HV` y `TPCE = HV`, que exigen que no haya una obra del
 mismo tipo ya pendiente.
+
+**Eventos simultáneos.** Si varios eventos caen en el mismo instante, el Análisis de Expansión se procesa
+después de los demás. El caso no es raro: `TCE` dura doce meses exactos, así que cada Construcción de
+nueva estación cae en el mismo minuto que un Análisis de Expansión, y con un `TMP` múltiplo de 30 días
+también cae ahí el Mantenimiento preventivo. Con el análisis al final, la estación recién terminada ya
+cuenta en `CE` y `TPCE` ya volvió a `HV`, así que ese mismo análisis puede decidir la siguiente.
 
 **Margen por carga.** Las dos condiciones valúan cada carga con `RC * ECP - CCP`, el margen energético
 de la carga promedio del último mes, calculado con los valores de la propia simulación y no con
@@ -370,6 +396,10 @@ repara todos los cargadores fallados de la estación —cancela sus reparaciones
 cargadores de la estación. Como suma capacidad, dispara la misma carga condicionada que la Reparación
 y la Instalación; y como puede devolver varios cargadores a servicio de una sola vez, la condición
 `CA(i) ≥ CD(i)` se evalúa una vez por cada cargador que vuelve a estar en servicio.
+
+**Costo correctivo.** El costo correctivo de una falla se imputa en su **Reparación**, con el `TRC`
+sorteado en la Falla (`TRCF(i)(j)`). Si un Mantenimiento preventivo repara el cargador antes, la falla no tiene costo
+correctivo: la arregla la visita preventiva, que ya se cobra en `CMPR`.
 
 **Disciplina de cola dentro de la estación:** cada estación atiende con una **única cola FCFS** común a
 todos sus cargadores. El auto que espera toma el primer cargador que se libera; no se forma una fila
@@ -539,12 +569,36 @@ En el horizonte, la identidad exacta es ingresos = atendidos + arrepentidos + pe
 - **CPAACUM** (Cantidad Promedio de Autos Atendidos por Cargador en el Último Mes: `NCUM / CCR`; atendidos son los que completaron la carga)
 - **CAPF(i)** (Cantidad de Autos Perdidos por Falla en la estación (i), acumulada en toda la corrida)
 - **ICC(i)(j)** (Instante de Comienzo de la Carga en curso en el cargador (i)(j))
+- **TRCF(i)(j)** (`TRC` sorteado en la Falla en curso del cargador (i)(j): la Reparación lo usa para el costo correctivo, y se descarta si un Mantenimiento preventivo repara antes el cargador)
 - **PU** (Paciencia del Usuario que llega: `FI · TC`, en minutos)
 - **EEU** (Espera Estimada por el Usuario que llega, en minutos)
 - **CTC(i)(j)** (Cola de Tiempos de Carga: `TC` del auto en la posición `j` de la cola única de la estación (i), sorteado en el Ingreso)
 - **MCCUM(i)** (Máxima cantidad de Cargadores Cargando a la vez en la estación (i) en el Último Mes)
 - **PAUM(i)** (Potencia Adquirida de la estación (i) en el Último Mes: `PNC · MCCUM(i)`, en kW; define el cargo por potencia adquirida del mes)
 - **MEC** (Mes En Curso: `⌊T / MIN_POR_MES⌋` en el último cierre de mes; cada rutina de evento lo compara con el mes de `T` para detectar el cambio de mes)
+- **CAFH** (Cantidad de Autos al Fin del Horizonte: `Σ CA(i)` al cierre del último mes completo; cierra la identidad de conservación de autos)
+
+### Acumuladores de resultados
+
+Todos por franja `(i)` y mes `(m)`, como los resultados. Los que se acumulan por tramo se prorratean
+entre las franjas que atraviesa cada tramo; los demás se imputan a la franja y el mes del evento (ver
+*Imputación de los resultados a franja y mes*).
+
+- **CI(i)(m)** (Cantidad de Ingresos: autos que pasaron el filtro `PDCE`, arrepentidos incluidos; en el Ingreso)
+- **CARR(i)(m)** (Cantidad de ARRepentidos; en el Ingreso)
+- **CAA(i)(m)** (Cantidad de Autos Atendidos: los que completaron la carga; en el fin de Carga)
+- **CPF(i)(m)** (Cantidad de autos Perdidos por Falla; en la Falla)
+- **SPS(i)(m)** (Sumatoria de Permanencia en el Sistema: `Σ Δt · CA(i)`, en min·auto; por tramo)
+- **SEC(i)(m)** (Sumatoria de Espera en Cola: `Σ Δt · max(0, CA(i) − CD(i))`, en min·auto; por tramo)
+- **STO(i)(m)** (Sumatoria de Tiempo Ocioso: `Σ Δt · (CD(i) − min(CA(i), CD(i)))`, en min·cargador; por tramo)
+- **STD(i)(m)** (Sumatoria de Tiempo Disponible: `Σ Δt · CD(i)`, en min·cargador; por tramo)
+- **STI(i)(m)** (Sumatoria de Tiempo Instalado: `Σ Δt · CC(i)`, en min·cargador; por tramo)
+- **REC(i)(m)** (RECaudación: `RC · E(TC)` de las cargas completadas, en $; en el fin de Carga)
+- **CEE(i)(m)** (Costo de la Energía Entregada, la de las cargas completadas y la de las interrumpidas, en $; en el fin de Carga o en la Falla, repartido entre las franjas que atraviesa la carga)
+- **CMPR(i)(m)** (Costo de Mantenimiento PReventivo, en $; en el Mantenimiento preventivo)
+- **CMC(i)(m)** (Costo de Mantenimiento Correctivo, en $; en la Reparación)
+- **AMO(i)(m)** (AMOrtización de cargadores y estaciones, en $; por tramo)
+- **CTM(i)(m)** (Cargos de la Tarifa Mensuales: `CFM + CPC · PCT + CPA · PAUM(i)` de cada estación construida, en $; en el cierre de mes, repartidos entre las franjas por sus minutos en el mes)
 
 ## Valores Fijos mencionados
 
