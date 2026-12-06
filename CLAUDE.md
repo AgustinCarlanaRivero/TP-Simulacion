@@ -275,17 +275,21 @@ exista y se mida una corrida real.
 - **Horizonte**: `TF` = 10 años = `10 * MIN_POR_ANIO` = 5 184 000 min (120 meses de 30 días: termina justo
   en un borde de mes, así que no hay mes incompleto que descartar).
 - **Grilla completa**: se simulan todas las combinaciones de `RC`, `TMP` y `PDCE`, no un factor por vez.
-- **3 valores por variable de control** → 3³ = 27 escenarios. Falta fijar cuáles, dentro de los rangos
-  de la sección 8.5: `RC` de 560 a 800 $/kWh, `TMP` de 30 a 365 días y `PDCE` de 2 a 6,67 %.
+- **3 valores por variable de control** → 3³ = 27 escenarios: mínimo, valor por defecto y máximo de la
+  sección 8.5, `RC` ∈ {560, 700, 800} $/kWh, `TMP` ∈ {30, 90, 365} días y `PDCE` ∈ {2, 5, 6,67} %.
+  Semilla base `SEMILLA_EXPERIMENTACION = 1_200`, fijada antes de ver resultados (sección 12).
 - **3 réplicas por escenario** (misma combinación, distinta semilla) → 81 corridas. La réplica *k* usa
   la misma semilla en los 27 escenarios (ver *Paralelización*). Con 3 réplicas el intervalo de confianza
   del 95 % usa `t` de Student con 2 grados de libertad (4,30), así que los intervalos de cada escenario
   van a ser anchos; las comparaciones entre escenarios se apoyan en las semillas comunes.
-- **Tiempo estimado** en la máquina local (6 núcleos): 0,9 a 2,7 h para las 81 corridas, de 5 a 14 min
-  cada una. Es una estimación con un esqueleto de motor, no una medición del motor real.
+- **Tiempo medido** en la máquina local (12 procesadores lógicos, 12 workers): 1 h 55 min para las 81
+  corridas (unos 17 min de CPU cada una); el notebook local entero, unas 2 h 5 min.
 
 ## Pendientes / decisiones abiertas
 
-- Condición de instalación de cargador: con `TRIC = TIC` ≈ 0,45 meses exige recuperar `CPN` en menos de
-  un mes: el umbral de `CARRUM(i)` es 2,24 veces (`1 / TRIC`) el de comparar con `CPN` entero. Verificar
-  con el motor que sea alcanzable con la demanda proyectada; si no, revisar el supuesto de `TRIC`.
+- Saturación de la red en la sección 12: con `PDCE` ≥ 5 % el arrepentimiento promedio es de 85 a 90 %.
+  La red crece al ritmo de las obras (una estación por año: 10 de las `CE_MAX` = 15 al mes 120, todas
+  con 10 cargadores), muy por debajo de la demanda proyectada. Falta decidir si es un resultado a
+  discutir en las conclusiones o una señal para revisar `TCE`, la obra única pendiente o el techo `K`.
+  (La condición de instalación, que con `TRIC = TIC` ≈ 0,45 meses parecía exigente, sí se alcanza:
+  de 54 a 60 instalaciones en 120 meses en los 27 escenarios.)
