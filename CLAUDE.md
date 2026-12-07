@@ -276,14 +276,14 @@ exista y se mida una corrida real.
   en un borde de mes, así que no hay mes incompleto que descartar).
 - **Grilla completa**: se simulan todas las combinaciones de `RC`, `TMP` y `PDCE`, no un factor por vez.
 - **3 valores por variable de control** → 3³ = 27 escenarios: mínimo, valor por defecto y máximo de la
-  sección 8.5, `RC` ∈ {560, 700, 800} $/kWh, `TMP` ∈ {30, 90, 365} días y `PDCE` ∈ {2, 5, 6,67} %.
+  sección 8.5, `RC` ∈ {560, 700, 800} $/kWh, `TMP` ∈ {30, 90, 180} días y `PDCE` ∈ {2, 5, 6,67} %.
   Semilla base `SEMILLA_EXPERIMENTACION = 1_200`, fijada antes de ver resultados (sección 12).
 - **3 réplicas por escenario** (misma combinación, distinta semilla) → 81 corridas. La réplica *k* usa
   la misma semilla en los 27 escenarios (ver *Paralelización*). Con 3 réplicas el intervalo de confianza
   del 95 % usa `t` de Student con 2 grados de libertad (4,30), así que los intervalos de cada escenario
   van a ser anchos; las comparaciones entre escenarios se apoyan en las semillas comunes.
-- **Tiempo medido** en la máquina local (12 procesadores lógicos, 12 workers): 1 h 55 min para las 81
-  corridas (unos 17 min de CPU cada una); el notebook local entero, unas 2 h 5 min.
+- **Tiempo medido** en la máquina local (12 procesadores lógicos, 12 workers): 1 h 56 min para las 81
+  corridas (unos 17 min de CPU cada una); el notebook local entero, unas 2 h 7 min.
 
 ## Pendientes / decisiones abiertas
 
