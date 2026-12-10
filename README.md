@@ -16,13 +16,10 @@ la propuesta, la documentación del modelo y la base del TP 4.
 | [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md) | Propuesta aprobada. **Fuente de verdad del modelo**: variables, eventos y condiciones |
 | [CLAUDE.md](CLAUDE.md) | Modelo a simular, nomenclatura y convenciones del notebook |
 | [herramientas.md](herramientas.md) | Método de trabajo: qué herramienta se adopta, cuál se descarta y por qué |
-| [Código/](C%C3%B3digo/) | Los dos notebooks del TP Final y las dependencias de la versión local (detalle en las filas siguientes) |
-| [Código/TP Final Simu.ipynb](C%C3%B3digo/TP%20Final%20Simu.ipynb) | **Entregable**: el notebook del TP Final, para ejecutar en Colab |
-| [Código/TP Final Simu (local).ipynb](C%C3%B3digo/TP%20Final%20Simu%20%28local%29.ipynb) | El mismo notebook para ejecutar desde VS Code con el `.venv`; difiere sólo en las celdas de entorno (ver *Versión local del notebook* en [CLAUDE.md](CLAUDE.md)) |
-| [Código/pyproject.toml](C%C3%B3digo/pyproject.toml) / [Código/uv.lock](C%C3%B3digo/uv.lock) | Dependencias de la versión local; `uv sync` en `Código/` crea `Código/.venv` |
-| [Código/README.md](C%C3%B3digo/README.md) | Cómo instalar y ejecutar la versión local, sin depender del resto del repositorio |
+| [TP Final Simu.ipynb](TP%20Final%20Simu.ipynb) | **Entregable**: el notebook del TP Final, para ejecutar en Colab |
+| [TP Final Simu (local).ipynb](TP%20Final%20Simu%20%28local%29.ipynb) | El mismo notebook para ejecutar desde VS Code con el `.venv`; difiere sólo en las celdas de entorno (ver *Versión local del notebook* en [CLAUDE.md](CLAUDE.md)) |
+| [pyproject.toml](pyproject.toml) / [uv.lock](uv.lock) | Dependencias de la versión local; `uv sync` crea el `.venv` |
 | [TP 4 Simu.ipynb](TP%204%20Simu.ipynb) | Base de código: ajuste de FDPs + motor evento a evento simple |
-| [analisis_sensibilidad.ipynb](analisis_sensibilidad.ipynb) | Análisis de sensibilidad sobre `Datos/resultados_sensibilidad.json`; se ejecuta con el kernel de `Código/.venv` y lee los datos desde la raíz |
 | [Datos/](Datos/) | Copia local de los datasets de Drive que leen los notebooks (detalle en [Datos](#datos)) |
 | [Metodologia_Evento-a-Evento.md](Metodologia_Evento-a-Evento.md) | Diagrama de flujo de la metodología evento a evento de la cátedra: el orden de cada iteración del motor |
 | [Teoría/](Teor%C3%ADa/README.md) | Apuntes de la cátedra en markdown, con un índice que resume cada uno y su relevancia para el TP |
@@ -36,8 +33,8 @@ Colab hacen falta `uv` y Claude Code.
 ### Requisitos
 
 - **Python 3.11+** en el PATH (`python --version`), para correr `uv` y el MCP de Colab. La versión
-  local del notebook usa **Python 3.13** (`requires-python` de [pyproject.toml](C%C3%B3digo/pyproject.toml)):
-  si no está instalado, `uv sync` (desde `Código/`) lo descarga para el `.venv`.
+  local del notebook usa **Python 3.13** (`requires-python` de [pyproject.toml](pyproject.toml)):
+  si no está instalado, `uv sync` lo descarga para el `.venv`.
 - **[Claude Code](https://claude.com/claude-code)**.
 - **`uv`**, instalado **con pip**:
 

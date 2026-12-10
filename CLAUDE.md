@@ -16,10 +16,9 @@ Equipo: Carlana Rivero, Loglen, Millán, Ojeda Cabrera.
 
 ## Entregable y forma de trabajo
 
-- El entregable es **un solo notebook** de Google Colab, [TP Final Simu.ipynb](C%C3%B3digo/TP%20Final%20Simu.ipynb)
+- El entregable es **un solo notebook** de Google Colab, [TP Final Simu.ipynb](TP%20Final%20Simu.ipynb)
   (datos y FDPs, motor y experimentación en el mismo archivo), con su versión local (ver *Versión local
-  del notebook*). Los dos notebooks del TP Final, [pyproject.toml](C%C3%B3digo/pyproject.toml) y
-  [uv.lock](C%C3%B3digo/uv.lock) están en [Código/](C%C3%B3digo/); los datos, en [Datos/](Datos/). Se ejecuta con el **MCP de Google Colab** (el entorno de referencia es Colab, no local).
+  del notebook*). Se ejecuta con el **MCP de Google Colab** (el entorno de referencia es Colab, no local).
   - El server está declarado en [.mcp.json](.mcp.json) (`colab-mcp`, oficial de Google) y se invoca
     como `python -m uv tool run git+https://github.com/googlecolab/colab-mcp`. Único requisito:
     `pip install uv` (el paquete de PyPI, no el instalador standalone) y aprobar el server del
@@ -36,24 +35,21 @@ Equipo: Carlana Rivero, Loglen, Millán, Ojeda Cabrera.
 
 ### Versión local del notebook
 
-[TP Final Simu (local).ipynb](C%C3%B3digo/TP%20Final%20Simu%20%28local%29.ipynb) es la versión de
-[TP Final Simu.ipynb](C%C3%B3digo/TP%20Final%20Simu.ipynb) que se ejecuta desde VS Code, sin Colab, con el entorno
-de uv (`uv sync` en `Código/`, sobre [pyproject.toml](C%C3%B3digo/pyproject.toml); kernel de `Código/.venv`). El entorno de referencia
+[TP Final Simu (local).ipynb](TP%20Final%20Simu%20%28local%29.ipynb) es la versión de
+[TP Final Simu.ipynb](TP%20Final%20Simu.ipynb) que se ejecuta desde VS Code, sin Colab, con el entorno
+de uv (`uv sync` sobre [pyproject.toml](pyproject.toml), kernel del `.venv`). El entorno de referencia
 sigue siendo Colab.
 
 Los dos notebooks tienen **las mismas celdas, en el mismo orden**, y difieren sólo en las celdas de
-entorno. La única excepción es el montaje de Drive, antes de la sección 1: esa celda existe sólo en
-Colab, así que el de Colab tiene una celda más. La versión local no tiene ninguna en su lugar y lee
-`Datos/` con rutas relativas (`../Datos/`), así que el kernel tiene que arrancar en `Código/` (en
-VS Code, la carpeta del notebook).
+entorno:
 
 | Celda | Colab | Local |
 |---|---|---|
-| Montaje de Drive (antes de la sección 1) | `drive.mount('/content/drive')` | No existe |
+| Montaje de Drive (antes de la sección 1) | `drive.mount('/content/drive')` | Chequea que el directorio de trabajo sea la raíz del repositorio |
 | `pip install fitter` (sección 1) | Instala `fitter` | Sólo un comentario: las dependencias salen de `uv sync`, y el `.venv` no trae `pip` |
 | Imports (sección 1) | Además de los comunes, `multiprocessing` y `ProcessPoolExecutor` | Además de los comunes, `joblib` (`Parallel`, `delayed`) |
-| Carga de las series (2.1) | `PATH_CRECIMIENTO` en `Datos/` del Drive | `../Datos/` (`Datos/` en la raíz del repositorio), igual que el dataset de la sección 3 |
-| Carga del dataset (sección 3) | `PATH_DATOS` en el Drive | `../Datos/` (`Datos/` en la raíz del repositorio): copia local de los datasets de Drive |
+| Carga de las series (2.1) | `PATH_CRECIMIENTO` en `Datos/` del Drive | `Datos/` en la raíz del repositorio, igual que el dataset de la sección 3 |
+| Carga del dataset (sección 3) | `PATH_DATOS` en el Drive | `Datos/` en la raíz del repositorio: copia local de los datasets de Drive |
 | `ejecutar_en_paralelo` (sección 4; la usan los ajustes de FDPs de las secciones 4 a 6) | `ProcessPoolExecutor` con `fork` | `joblib.Parallel` |
 
 **Regla: los dos notebooks están siempre sincronizados.**
@@ -65,8 +61,8 @@ VS Code, la carpeta del notebook).
   mismo cambio.
 - Cada celda nueva que paralelice con `ProcessPoolExecutor` y `fork` (ajuste de FDPs, barrido de
   escenarios) lleva en la versión local su equivalente con `joblib.Parallel` y suma su fila a la tabla.
-- Antes de dar un cambio por terminado se comparan los dos notebooks celda por celda: Colab con una
-  celda más (el montaje de Drive), el resto alineado y diferencias sólo en las de la tabla.
+- Antes de dar un cambio por terminado se comparan los dos notebooks celda por celda: misma cantidad de
+  celdas y diferencias sólo en las de la tabla.
 
 **Regla: los dos notebooks se guardan con las salidas de la última ejecución completa de la versión local.**
 
@@ -168,7 +164,7 @@ Condiciones para que esto funcione:
 - **Semilla por corrida**, derivada de una semilla base + índice de la réplica, **no de la combinación**:
   la réplica *k* usa la misma semilla en todos los escenarios (números aleatorios comunes). Así la
   diferencia entre dos escenarios no arrastra ruido de muestreo y hacen falta menos réplicas para
-  compararlos. El resultado
+  compararlos; las relaciones metamórficas de [herramientas.md](herramientas.md) lo exigen. El resultado
   no depende del orden ni de la cantidad de workers y las corridas del informe siguen siendo
   reproducibles.
 - En Colab, usar `concurrent.futures.ProcessPoolExecutor` (el trabajo es CPU-bound, los hilos no sirven
@@ -205,8 +201,9 @@ no alcanza con ajustar réplicas u horizonte, recién ahí evaluar v5e-1 por sus
 - **Todos los imports van en la celda de imports de la sección 1.** Ninguna otra celda importa
   módulos: el que necesite uno nuevo lo agrega ahí, en los dos notebooks, y si el import es de entorno
   (como los del paralelismo) la diferencia ya está cubierta por la fila "Imports" de la tabla de la
-  versión local. La única excepción es la celda de montaje de Drive anterior a la sección 1 (sólo en
-  Colab), que se ejecuta antes que los imports e importa lo suyo (`google.colab`).
+  versión local. La única excepción es la celda de entorno anterior a la sección 1 (montaje de Drive en
+  Colab, chequeo del directorio de trabajo en la versión local), que se ejecuta antes que los imports e
+  importa lo suyo (`google.colab`, `pathlib`).
 - Cada elección de FDP va acompañada de una celda markdown que **justifica** la distribución elegida.
 - Semilla fija para las corridas reproducibles del informe; escenarios de sensibilidad variando `RC`,
   `TMP` y `PDCE`.
@@ -221,7 +218,7 @@ alternativas descartadas están en ese archivo; acá va sólo la regla operativa
 ### Canario
 
 Empezar cada respuesta nombrando **en qué sección del TP se está trabajando** (`[Datos y FDPs]`,
-`[Motor de eventos]`, `[Experimentación]`, `[Documentación]`). Cuando el gesto
+`[Motor de eventos]`, `[Validación]`, `[Experimentación]`, `[Documentación]`). Cuando el gesto
 desaparece, es señal de que este archivo dejó de pesar en el contexto y conviene abrir sesión nueva.
 
 ### Objetivo verificable antes de arrancar
@@ -240,22 +237,18 @@ incomparable el diff.
 - Si aparece código muerto del TP 4, **mencionarlo — no borrarlo**.
 - Limpiar sólo lo que el propio cambio dejó huérfano (imports, variables sin uso).
 
-### Chequeos
+### Verificación del motor
 
-El notebook no tiene una sección de verificación del motor: se quitó, junto con los chequeos de
-invariantes que el motor hacía después de cada evento y los interruptores que apagaban partes del
-modelo. Quedan los `assert` de las secciones 2 a 9 (generadores, arrepentimiento, costos) y los de la
-experimentación. Un motor evento a evento siempre corre y siempre devuelve números: un bug en la TEF o
-en las condiciones de expansión no tira excepción, produce resultados plausibles y equivocados. Por eso
-todo chequeo, de los que quedan o de uno nuevo, se ancla en la propuesta, que es la especificación del
-modelo.
+Un motor evento a evento siempre corre y siempre devuelve números: un bug en la TEF o en las
+condiciones de expansión no tira excepción, produce resultados plausibles y equivocados. Por eso la
+verificación se ancla en la propuesta, que es la especificación del modelo.
 
-- Lo que un chequeo del modelo afirma sale de la tabla de eventos y condiciones de
+- Los invariantes y los asserts salen de la tabla de eventos y condiciones de
   [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md), **nunca de leer el motor ya escrito**. Si la
   propuesta no cubre el caso, eso es un hueco de la propuesta: se frena y se pregunta, no se copia en
   silencio lo que el código ya hacía.
-- Prohibido ensanchar la tolerancia hasta que el chequeo pase. Si no cierra, el sospechoso es el
-  código, no el margen de error.
+- Prohibido ensanchar la tolerancia hasta que el chequeo pase. Si la comparación contra M/M/c no
+  cierra, el sospechoso es el motor, no el margen de error.
 - Prohibido elegir la semilla que da el resultado lindo. Se fija una vez y antes de ver los
   resultados; si un escenario sólo funciona con una semilla, no funciona.
 - Ningún chequeo vale por "no tiró excepción": tiene que afirmar sobre un valor o sobre un cambio de
@@ -269,7 +262,7 @@ Al delegar en un subagente, `model` explícito siempre:
 - `haiku` — lo mecánico: segmentar el dataset, renombrar variables al esquema de siglas de la
   propuesta, extraer tablas.
 - `sonnet` — default.
-- `opus` — lo genuinamente difícil: el motor de eventos.
+- `opus` — lo genuinamente difícil: el motor de eventos, la validación contra M/M/c.
 
 Ante la duda entre dos tiers, el más barato y escalar si falla; una tarea que ya se sabe difícil va al
 de arriba de entrada.
@@ -284,7 +277,7 @@ exista y se mida una corrida real.
 - **Grilla completa**: se simulan todas las combinaciones de `RC`, `TMP` y `PDCE`, no un factor por vez.
 - **3 valores por variable de control** → 3³ = 27 escenarios: mínimo, valor por defecto y máximo de la
   sección 8.5, `RC` ∈ {560, 700, 800} $/kWh, `TMP` ∈ {30, 90, 180} días y `PDCE` ∈ {2, 5, 6,67} %.
-  Semilla base `SEMILLA_EXPERIMENTACION = 1_200`, fijada antes de ver resultados (sección 11).
+  Semilla base `SEMILLA_EXPERIMENTACION = 1_200`, fijada antes de ver resultados (sección 12).
 - **3 réplicas por escenario** (misma combinación, distinta semilla) → 81 corridas. La réplica *k* usa
   la misma semilla en los 27 escenarios (ver *Paralelización*). Con 3 réplicas el intervalo de confianza
   del 95 % usa `t` de Student con 2 grados de libertad (4,30), así que los intervalos de cada escenario
@@ -294,7 +287,7 @@ exista y se mida una corrida real.
 
 ## Pendientes / decisiones abiertas
 
-- Saturación de la red en la sección 11: con `PDCE` ≥ 5 % el arrepentimiento promedio es de 85 a 90 %.
+- Saturación de la red en la sección 12: con `PDCE` ≥ 5 % el arrepentimiento promedio es de 85 a 90 %.
   La red crece al ritmo de las obras (una estación por año: 10 de las `CE_MAX` = 15 al mes 120, todas
   con 10 cargadores), muy por debajo de la demanda proyectada. Falta decidir si es un resultado a
   discutir en las conclusiones o una señal para revisar `TCE`, la obra única pendiente o el techo `K`.
