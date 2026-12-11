@@ -415,8 +415,7 @@ arrepentimiento se evalúa sobre esa cola y no sobre la de un cargador en partic
 apoya en que es la disciplina que se observa en la práctica — en la playa de una estación de servicio
 los autos que esperan no pueden apilarse detrás de un cargador ocupado teniendo otro libre — y es la
 que las redes de carga están formalizando con listas de espera únicas por estación. Es además la
-disciplina de la M/M/c, que es el modelo más usado en la literatura de estaciones de carga y sirve
-como referencia para validar el motor.
+disciplina de la M/M/c, que es el modelo más usado en la literatura de estaciones de carga.
 
 Esta disciplina supone que: (a) los `CC(i)` cargadores de una estación son homogéneos e
 intercambiables, cuando en la realidad los conectores no lo son (CCS, CHAdeMO, AC) y eso generaría una
