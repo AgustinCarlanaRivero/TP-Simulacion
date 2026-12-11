@@ -13,7 +13,8 @@ la propuesta, la documentación del modelo y la base del TP 4.
 
 | Archivo | Qué es |
 |---|---|
-| [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md) | Propuesta aprobada. **Fuente de verdad del modelo**: variables, eventos y condiciones |
+| [Propuesta_TP-FINAL_original.md](Propuesta_TP-FINAL_original.md) | Propuesta original, tal como se entregó a la cátedra. No se modifica |
+| [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md) | Propuesta evolucionada: la original con los cambios y decisiones del desarrollo. **Fuente de verdad del modelo implementado**: variables, eventos y condiciones |
 | [CLAUDE.md](CLAUDE.md) | Modelo a simular, nomenclatura y convenciones del notebook |
 | [herramientas.md](herramientas.md) | Método de trabajo: qué herramienta se adopta, cuál se descarta y por qué |
 | [Código/](C%C3%B3digo/) | Los dos notebooks del TP Final y las dependencias de la versión local (detalle en las filas siguientes) |

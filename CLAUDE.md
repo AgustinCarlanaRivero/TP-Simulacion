@@ -5,8 +5,10 @@ estación de carga de vehículos eléctricos), pero con un modelo bastante más 
 expansión dinámica, demanda variable por franja horaria y por año, fallas/mantenimiento de cargadores
 y análisis económico.
 
-- Propuesta aprobada: [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md) — fuente de verdad del modelo
-  (variables, eventos, condiciones). Si se corrige el modelo, se corrige ahí.
+- Propuesta original: [Propuesta_TP-FINAL_original.md](Propuesta_TP-FINAL_original.md) — la que se
+  entregó y aprobó la cátedra. **No se modifica nunca** (ver *Las dos propuestas*).
+- Propuesta evolucionada: [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md) — fuente de verdad del modelo
+  implementado (variables, eventos, condiciones). Si se corrige el modelo, se corrige ahí.
 - Base de código del TP 4: [TP 4 Simu.ipynb](TP%204%20Simu.ipynb) — ajuste de FDPs + motor evento a evento simple.
 - Teoría de la cátedra: [Teoría/README.md](Teor%C3%ADa/README.md) — índice de los apuntes, con un resumen
   de cada uno y su relevancia para el TP (qué documento respalda cada parte del modelo y qué no cubre
@@ -31,8 +33,46 @@ Equipo: Carlana Rivero, Loglen, Millán, Ojeda Cabrera.
   informe técnico universitario: claro y ordenado, **sin tono de tutorial** ni explicaciones didácticas.
 - No inventar datos. Si falta un dato, se adopta un supuesto razonable y se lo deja **explicitado en el
   notebook** (celda markdown corta con la suposición y su justificación).
-- La nomenclatura del código debe coincidir con la de la propuesta (siglas en mayúscula). Si se cambia
-  una sigla o su significado, actualizar también la propuesta.
+- La nomenclatura del código debe coincidir con la de la propuesta evolucionada (siglas en mayúscula).
+  Si se cambia una sigla o su significado, actualizar también la propuesta evolucionada (nunca la
+  original).
+
+### Las dos propuestas
+
+- **Original** ([Propuesta_TP-FINAL_original.md](Propuesta_TP-FINAL_original.md)): conversión a
+  markdown del `.docx` que se entregó a la cátedra. Es lo único que los profesores conocen del modelo.
+  Es breve: descripción, complejidades, clasificación de variables, TEF y TEI, sin valores ni
+  supuestos. **Nunca se modifica**, ni para corregir errores o erratas: es el registro de lo entregado.
+- **Evolucionada** ([Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md)): la original más todo lo que el
+  equipo fue cambiando y decidiendo durante el desarrollo, para que quede registrado. Describe el
+  modelo implementado y es la especificación del motor. Los profesores no la conocen.
+
+Diferencias principales de la evolucionada respecto de la original:
+
+- **Cambios** (la original dice otra cosa): curva logística → Gompertz, con factor `P(0)/P(t)` sobre
+  el `IA`; `TFC` como tiempo hasta el fallo contado desde la reparación; estado `CA(i)(j)` por cargador
+  → `CA(i)` por estación con cola única FCFS y `CD(i)`; reparto de la demanda con el filtro
+  `R1 < PDCE / 100` en cada estación; condiciones del Ingreso y la Carga sobre `CD(i)`; `TPIC` →
+  `TPIC(i)`; condiciones de expansión divididas por `TRIC`/`TRIE`; eventos futuros de Instalación,
+  Construcción, Reparación y Mantenimiento (la Falla ya no agenda la falla siguiente); mantenimiento
+  preventivo que además repara; resultados por franja **y mes** (`(i)(m)`), `PEC` como promedio en
+  minutos, y resultados nuevos `PAPF`, `PAPFP`, `LIC` y `LCE`; `CCP` pasa de valor fijo a auxiliar
+  calculada.
+- **Agregados** (la original no lo especifica): arrepentimiento por balking (`PUNEN`, `FI`, `EEU`,
+  `PU`, `TCP`), falla con un auto cargando, tiempos de obra `TIC`/`TCE`, eventos simultáneos, margen
+  por carga, amortización, cierre de mes y cargos de la tarifa, imputación a franja y mes, fin de
+  semana de viernes 20:00 a domingo 19:59, fin sin vaciamiento, y los valores y fuentes de las
+  constantes.
+
+Reglas para el notebook, que es lo que se entrega:
+
+- **Sin links a ninguna de las dos propuestas** (ni a ningún archivo del repositorio, que no se
+  entrega). Sólo se las puede mencionar.
+- "La propuesta", en el notebook, es siempre la **original**. Se la menciona sólo para algo que está
+  en ella, y en particular para explicar en qué se apartó el modelo: qué planteaba, qué se hizo y por
+  qué (como la logística frente a Gompertz en la sección 2).
+- Lo que sólo está en la evolucionada no se atribuye a "la propuesta": se explica en el propio
+  notebook, como decisión o supuesto del modelo, con la justificación completa.
 
 ### Versión local del notebook
 
@@ -90,7 +130,7 @@ investiga.
 
 ## Modelo a simular
 
-La especificación del modelo está entera en [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md): metodología,
+La especificación del modelo está entera en la propuesta evolucionada, [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md): metodología,
 complejidades, clasificación de variables (datos, control, resultado, estado, TEF, auxiliares y
 constantes), TEI con sus condiciones, arrepentimiento, falla con un auto cargando, Análisis de
 Expansión, cierre de mes e imputación a franja y mes. **Leerla antes de tocar el motor**: las siglas del
@@ -250,8 +290,8 @@ en las condiciones de expansión no tira excepción, produce resultados plausibl
 todo chequeo, de los que quedan o de uno nuevo, se ancla en la propuesta, que es la especificación del
 modelo.
 
-- Lo que un chequeo del modelo afirma sale de la tabla de eventos y condiciones de
-  [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md), **nunca de leer el motor ya escrito**. Si la
+- Lo que un chequeo del modelo afirma sale de la tabla de eventos y condiciones de la propuesta
+  evolucionada, [Propuesta_TP-FINAL.md](Propuesta_TP-FINAL.md), **nunca de leer el motor ya escrito**. Si la
   propuesta no cubre el caso, eso es un hueco de la propuesta: se frena y se pregunta, no se copia en
   silencio lo que el código ya hacía.
 - Prohibido ensanchar la tolerancia hasta que el chequeo pase. Si no cierra, el sospechoso es el

@@ -4,8 +4,10 @@
 **Cátedra:** Simulación
 **Docentes:** Ing. Gladys Alfiero, Ing. Erica M. Milin, Ing. Silvia Quiroga
 
-> Propuesta aprobada. Es la fuente de verdad del modelo: variables, eventos y condiciones. Si se
-> corrige el modelo, se corrige acá.
+> Propuesta **evolucionada**: la propuesta original (`Propuesta_TP-FINAL_original.md`, la que se
+> entregó a la cátedra) con los cambios y las decisiones que se tomaron durante el desarrollo. Es la
+> fuente de verdad del modelo implementado: variables, eventos y condiciones. Si se corrige el modelo,
+> se corrige acá.
 
 ---
 
