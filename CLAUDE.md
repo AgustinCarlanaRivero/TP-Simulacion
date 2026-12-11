@@ -50,14 +50,16 @@ Equipo: Carlana Rivero, Loglen, Millán, Ojeda Cabrera.
 Diferencias principales de la evolucionada respecto de la original:
 
 - **Cambios** (la original dice otra cosa): curva logística → Gompertz, con factor `P(0)/P(t)` sobre
-  el `IA`; `TFC` como tiempo hasta el fallo contado desde la reparación; estado `CA(i)(j)` por cargador
-  → `CA(i)` por estación con cola única FCFS y `CD(i)`; reparto de la demanda con el filtro
+  el `IA` (la original decía que los `IA` aumentaran en la desaceleración; así sólo disminuyen);
+  `TFC` como tiempo hasta el fallo contado desde la reparación; estado `CA(i)(j)` por cargador →
+  `CA(i)` por estación con cola única FCFS y `CD(i)`; reparto de la demanda con el filtro
   `R1 < PDCE / 100` en cada estación; condiciones del Ingreso y la Carga sobre `CD(i)`; `TPIC` →
   `TPIC(i)`; condiciones de expansión divididas por `TRIC`/`TRIE`; eventos futuros de Instalación,
   Construcción, Reparación y Mantenimiento (la Falla ya no agenda la falla siguiente); mantenimiento
   preventivo que además repara; resultados por franja **y mes** (`(i)(m)`), `PEC` como promedio en
   minutos, y resultados nuevos `PAPF`, `PAPFP`, `LIC` y `LCE`; `CCP` pasa de valor fijo a auxiliar
-  calculada.
+  calculada; la inversión (`CPN`, `CEN`) entra en el beneficio sólo por la amortización, no como costo
+  directo.
 - **Agregados** (la original no lo especifica): arrepentimiento por balking (`PUNEN`, `FI`, `EEU`,
   `PU`, `TCP`), falla con un auto cargando, tiempos de obra `TIC`/`TCE`, eventos simultáneos, margen
   por carga, amortización, cierre de mes y cargos de la tarifa, imputación a franja y mes, fin de
