@@ -243,11 +243,25 @@ eventos de los meses completos.
 | Carga de auto en un cargador de una estación (i) (j) | – | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
 | Análisis de Expansión | Análisis de Expansión | Instalación de nuevo cargador (i) | `TPIC(i) = HV && CC(i) < CC_MAX && CARRUM(i) * (RC * ECP - CCP) > CPN / TRIC` |
 | | | Construcción de nueva estación | `TPCE = HV && CE < CE_MAX && PDCE * CE < 100 && CPAACUM * 4 * (RC * ECP - CCP) > CEN / TRIE` |
-| Instalación de nuevo cargador (i) | Falla de un cargador (i) (j) | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
-| Construcción de nueva estación | Ingreso de auto a una estación (i); Falla de un cargador (i) (j); Mantenimiento preventivo de cargadores (i) | – | – |
+| Instalación de nuevo cargador (i) | – | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
+| Construcción de nueva estación | – | – | – |
 | Falla de un cargador (i) (j) | – | Reparación de un cargador (i) (j) | `TPRC(i)(j) = HV` |
-| Reparación de un cargador (i) (j) | Falla de un cargador (i) (j) | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
-| Mantenimiento preventivo de cargadores (i) | Mantenimiento preventivo de cargadores (i); Falla de un cargador (i) (j) | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
+| Reparación de un cargador (i) (j) | – | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
+| Mantenimiento preventivo de cargadores (i) | Mantenimiento preventivo de cargadores (i) | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
+
+En la columna de Evento Futuro no Condicionado sólo puede ir el mismo evento de la fila o nada, porque un
+evento independiente no puede generar sin condición otro evento distinto de sí mismo (regla 3 de la TEI,
+[Clase EaE](<Teoría/2. Clase EaE.md>)). Por eso los tiempos de los elementos que entran o vuelven a estar en
+servicio se asignan dentro de la rutina y no figuran en la tabla: la Instalación y la Reparación fijan
+`TPFC(i)(j)` del cargador nuevo o reparado, la Construcción fija `TPI(i)`, los `TPFC(i)(j)` y `TPMP(i)` de la
+estación nueva, y el Mantenimiento preventivo renueva `TPFC(i)(j)` de todos los cargadores de la estación.
+Es el mismo criterio del modelo de mantenimiento de la cátedra ([9.2](<Teoría/9.2. Mantenimiento_modelos.md>)),
+cuya TEI tiene sólo `MANTEN → MANTEN` aunque la rutina renueva `TRA` y `TRB`. Lo mismo vale para la
+captación (`R1 < PDCE / 100`) y el arrepentimiento: son decisiones dentro de la rutina del Ingreso, y si el
+vehículo no ingresa el estado no cambia y no se evalúa la condición (rutina ARR de la Clase EaE). Frente a
+la [propuesta original](Propuesta_TP-FINAL_original.md), la tabla sólo agrega la Carga condicionada de la
+Instalación, la Reparación y el Mantenimiento (los tres dejan un cargador libre) y saca `Falla → Falla`,
+porque el tiempo hasta la falla corre sólo con el cargador en servicio.
 
 Las dos filas de **Análisis de Expansión** corresponden a un mismo evento: dispara dos eventos
 condicionados distintos, cada uno con su condición. Como parte de su actualización de estado, el
