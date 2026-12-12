@@ -239,7 +239,7 @@ eventos de los meses completos.
 
 | Evento | Evento Futuro no Condicionado | Evento Futuro Condicionado | Condición |
 |---|---|---|---|
-| Ingreso de auto a una estación (i) | Ingreso de auto a una estación (i) | Carga de auto en un cargador de una estación (i) (j) | `R1 < PDCE / 100 && CA(i) ≤ CD(i)` |
+| Ingreso de auto a una estación (i) | Ingreso de auto a una estación (i) | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≤ CD(i)` |
 | Carga de auto en un cargador de una estación (i) (j) | – | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
 | Análisis de Expansión | Análisis de Expansión | Instalación de nuevo cargador (i) | `TPIC(i) = HV && CC(i) < CC_MAX && CARRUM(i) * (RC * ECP - CCP) > CPN / TRIC` |
 | | | Construcción de nueva estación | `TPCE = HV && CE < CE_MAX && PDCE * CE < 100 && CPAACUM * 4 * (RC * ECP - CCP) > CEN / TRIE` |
@@ -314,7 +314,11 @@ la sección 8.2 del notebook.
 En el **Ingreso de auto a una estación (i)**, `R1` es el número aleatorio uniforme en [0, 1) que se
 sortea en cada arribo y `PDCE` está expresado en porcentaje. Si `R1 ≥ PDCE / 100` el vehículo no
 ingresa a la estación: es demanda no capturada, no ocupa cargador, no hace cola y no cuenta como
-arrepentido en `CARRUM(i)`.
+arrepentido en `CARRUM(i)`. El filtro es una rama de la rutina, previa a la actualización del estado,
+y no una condición de la TEI: el próximo ingreso se agenda igual, y si el vehículo no pasa el filtro
+la rutina termina sin modificar el estado ni evaluar ningún evento futuro condicionado. Lo mismo vale
+para el arrepentimiento. Por eso la condición de la Carga en el Ingreso es sólo `CA(i) ≤ CD(i)`: se
+evalúa únicamente para el auto que efectivamente entra a la estación.
 
 Las condiciones sobre `CA(i)` se evalúan **después de actualizar el vector de estado**, como
 corresponde a la metodología Evento a Evento: primero se modifica el estado por el evento actual y
@@ -411,8 +415,7 @@ arrepentimiento se evalúa sobre esa cola y no sobre la de un cargador en partic
 apoya en que es la disciplina que se observa en la práctica — en la playa de una estación de servicio
 los autos que esperan no pueden apilarse detrás de un cargador ocupado teniendo otro libre — y es la
 que las redes de carga están formalizando con listas de espera únicas por estación. Es además la
-disciplina de la M/M/c, que es el modelo más usado en la literatura de estaciones de carga y sirve
-como referencia para validar el motor.
+disciplina de la M/M/c, que es el modelo más usado en la literatura de estaciones de carga.
 
 Esta disciplina supone que: (a) los `CC(i)` cargadores de una estación son homogéneos e
 intercambiables, cuando en la realidad los conectores no lo son (CCS, CHAdeMO, AC) y eso generaría una

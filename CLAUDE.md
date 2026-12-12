@@ -75,6 +75,8 @@ Reglas para el notebook, que es lo que se entrega:
   qué (como la logística frente a Gompertz en la sección 2).
 - Lo que sólo está en la evolucionada no se atribuye a "la propuesta": se explica en el propio
   notebook, como decisión o supuesto del modelo, con la justificación completa.
+- La propuesta se menciona **en pasado**, porque es un documento ya entregado: "la propuesta
+  listaba…", "planteaba…", "definía…". Lo que hace el modelo va en presente.
 
 ### Versión local del notebook
 
