@@ -328,7 +328,7 @@ exista y se mida una corrida real.
 - **Grilla completa**: se simulan todas las combinaciones de `RC`, `TMP` y `PDCE`, no un factor por vez.
 - **3 valores por variable de control** → 3³ = 27 escenarios: mínimo, valor por defecto y máximo de la
   sección 8.5, `RC` ∈ {560, 700, 800} $/kWh, `TMP` ∈ {30, 90, 180} días y `PDCE` ∈ {2, 5, 6,67} %.
-  Semilla base `SEMILLA_EXPERIMENTACION = 1_200`, fijada antes de ver resultados (sección 11).
+  Semilla base `SEMILLA_SIM = 1_200`, fijada antes de ver resultados (sección 11).
 - **3 réplicas por escenario** (misma combinación, distinta semilla) → 81 corridas. La réplica *k* usa
   la misma semilla en los 27 escenarios (ver *Paralelización*). Con 3 réplicas el intervalo de confianza
   del 95 % usa `t` de Student con 2 grados de libertad (4,30), así que los intervalos de cada escenario

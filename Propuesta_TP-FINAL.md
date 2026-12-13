@@ -631,7 +631,9 @@ escenario base), coherente con el objetivo de la CPUC para la conexión a cargo 
 (182 días corridos en promedio, 335 como máximo). La justificación de los dos está en la sección 8.1
 del notebook.
 
-Los costos de `CPN` y `CEN` salen del relevamiento de costos del equipo; el resto de la estructura de
+De los costos de `CPN` y `CEN`, el equipo cargador, su instalación y el tablero con su alimentación
+salen de precios publicados; la obra civil, la ingeniería y la señalización son supuestos,
+porque no se encontraron fuentes (sección 8.2 del notebook). El resto de la estructura de
 costos (tarifa de la energía, amortización y mantenimiento) está en la sección 8 del notebook.
 
 ---
