@@ -517,23 +517,24 @@ entero a una sola.
 **Cierre de mes.** Los cargos mensuales de la tarifa —el fijo (`CFM`), el de potencia contratada
 (`CPC`) y el de potencia adquirida (`CPA`)— y el beneficio mensual se calculan una vez por mes, con
 los datos de ese mes. El cambio de mes tampoco es un evento ni tiene TEF propia, y no se resuelve en
-el Análisis de Expansión, que no tiene que ver con la facturación: **todas las rutinas de eventos**,
-antes de su propia actualización de estado, comparan el mes de `T`, `⌊T / MIN_POR_MES⌋` (con el mes
-de 30 días como convención), con `MEC`, el mes en curso. Si cambió, cierran el mes `MEC`:
+el Análisis de Expansión, que no tiene que ver con la facturación: **en cada evento**, el avance del
+reloj, que hace el loop principal antes de la rutina del evento, compara el mes de `T`,
+`⌊T / MIN_POR_MES⌋` (con el mes de 30 días como convención), con `MEC`, el mes en curso. Si cambió,
+cierra el mes `MEC`:
 
-1. Imputan a cada estación construida el cargo fijo y el de potencia contratada, `CFM + CPC * PCT`,
+1. Imputa a cada estación construida el cargo fijo y el de potencia contratada, `CFM + CPC * PCT`,
    por el mes completo, también a la que se construyó durante ese mes: son cargos mensuales y no se
-   prorratean por minuto. Imputan además el de potencia adquirida, `CPA * PAUM(i)`, con
+   prorratean por minuto. Imputa además el de potencia adquirida, `CPA * PAUM(i)`, con
    `PAUM(i) = PNC * MCCUM(i)`.
-2. Calculan el beneficio del mes: la recaudación de las cargas completadas en el mes, menos el costo de
+2. Calcula el beneficio del mes: la recaudación de las cargas completadas en el mes, menos el costo de
    toda la energía entregada, el mantenimiento preventivo y correctivo, la amortización del mes y los
    cargos del punto 1. Para `BM(i)`, los cargos mensuales, que se imputan de una sola vez, se reparten
    entre las franjas en proporción a los minutos de cada una en el mes (un mes de 30 días no tiene
    una cantidad entera de semanas, así que la parte del fin de semana cambia de un mes a otro); el resto de
    los componentes se asigna a las franjas en las que ocurre, y la amortización, que corre por minuto,
    se prorratea entre las franjas que atraviesa cada tramo, como los demás acumuladores.
-3. Vuelven `MCCUM(i)` a la cantidad de cargadores cargando en ese instante, `min(CA(i), CD(i))`, porque
-   las cargas en curso siguen en el mes nuevo, y avanzan `MEC` al mes de `T`.
+3. Vuelve `MCCUM(i)` a la cantidad de cargadores cargando en ese instante, `min(CA(i), CD(i))`, porque
+   las cargas en curso siguen en el mes nuevo, y avanza `MEC` al mes de `T`.
 
 `MCCUM(i)` se actualiza cada vez que empieza una carga en la estación `i`:
 `MCCUM(i) = max(MCCUM(i), min(CA(i), CD(i)))`. Un evento que ocurre exactamente en el borde,
@@ -589,7 +590,7 @@ En el horizonte, la identidad exacta es ingresos = atendidos + arrepentidos + pe
 - **CTC(i)(j)** (Cola de Tiempos de Carga: `TC` del auto en la posición `j` de la cola única de la estación (i), sorteado en el Ingreso)
 - **MCCUM(i)** (Máxima cantidad de Cargadores Cargando a la vez en la estación (i) en el Último Mes)
 - **PAUM(i)** (Potencia Adquirida de la estación (i) en el Último Mes: `PNC · MCCUM(i)`, en kW; define el cargo por potencia adquirida del mes)
-- **MEC** (Mes En Curso: `⌊T / MIN_POR_MES⌋` en el último cierre de mes; cada rutina de evento lo compara con el mes de `T` para detectar el cambio de mes)
+- **MEC** (Mes En Curso: `⌊T / MIN_POR_MES⌋` en el último cierre de mes; el avance del reloj de cada evento lo compara con el mes de `T` para detectar el cambio de mes)
 - **CAFH** (Cantidad de Autos al Fin del Horizonte: `Σ CA(i)` al cierre del último mes completo; cierra la identidad de conservación de autos)
 
 ### Acumuladores de resultados
