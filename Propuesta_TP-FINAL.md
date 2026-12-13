@@ -177,6 +177,15 @@ fin del horizonte de análisis y no un cierre del servicio, y los autos que qued
 se atienden. Ningún resultado necesita que cada ingreso tenga su salida, porque todo lo que depende del
 tiempo se acumula tramo a tramo.
 
+El **fin de la simulación** se pregunta al final de cada iteración, después de procesar el evento, como
+en la metodología de la cátedra: si `T < TF` se vuelve al mínimo de la TEF y, si no, la corrida termina.
+`TF` es el fin del último mes completo, `M · MIN_POR_MES`. Como todo mes empieza con un Análisis de
+Expansión en su borde, el último evento procesado ocurre en `TF`: su avance del reloj cierra el mes
+`M − 1`, y lo que hace después es del mes `M`, que se descarta. Por eso el estado que devuelve la
+corrida (`CAFH`, `CC(i)`, `CAPF(i)`) es el del cierre del mes `M − 1`, y `LIC` y `LCE` sólo guardan los
+instantes `T < TF`. Procesar ese último evento no es un vaciamiento: no se cortan los arribos ni se
+sigue hasta vaciar las estaciones.
+
 Los promedios se calculan como **total del horizonte sobre total del horizonte**. Cada resultado salvo
 `BM` es un cociente, y su promedio es la suma de sus numeradores en todas las franjas y los meses
 completos sobre la suma de sus denominadores: por ejemplo, `PARRP` es el total de arrepentidos del
