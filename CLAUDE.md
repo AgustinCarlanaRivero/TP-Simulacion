@@ -18,7 +18,7 @@ Equipo: Carlana Rivero, Loglen, Millán, Ojeda Cabrera.
 
 ## Entregable y forma de trabajo
 
-- El entregable es **un solo notebook** de Google Colab, [TP Final Simu.ipynb](C%C3%B3digo/TP%20Final%20Simu.ipynb)
+- El entregable es **un solo notebook** de Google Colab, [TP Final Simulación (Colab).ipynb](C%C3%B3digo/TP%20Final%20Simulaci%C3%B3n%20%28Colab%29.ipynb)
   (datos y FDPs, motor y experimentación en el mismo archivo), con su versión local (ver *Versión local
   del notebook*). Los dos notebooks del TP Final, [pyproject.toml](C%C3%B3digo/pyproject.toml) y
   [uv.lock](C%C3%B3digo/uv.lock) están en [Código/](C%C3%B3digo/); los datos, en [Datos/](Datos/). Se ejecuta con el **MCP de Google Colab** (el entorno de referencia es Colab, no local).
@@ -80,8 +80,8 @@ Reglas para el notebook, que es lo que se entrega:
 
 ### Versión local del notebook
 
-[TP Final Simu (local).ipynb](C%C3%B3digo/TP%20Final%20Simu%20%28local%29.ipynb) es la versión de
-[TP Final Simu.ipynb](C%C3%B3digo/TP%20Final%20Simu.ipynb) que se ejecuta desde VS Code, sin Colab, con el entorno
+[TP Final Simulación (local).ipynb](C%C3%B3digo/TP%20Final%20Simulaci%C3%B3n%20%28local%29.ipynb) es la versión de
+[TP Final Simulación (Colab).ipynb](C%C3%B3digo/TP%20Final%20Simulaci%C3%B3n%20%28Colab%29.ipynb) que se ejecuta desde VS Code, sin Colab, con el entorno
 de uv (`uv sync` en `Código/`, sobre [pyproject.toml](C%C3%B3digo/pyproject.toml); kernel de `Código/.venv`). El entorno de referencia
 sigue siendo Colab.
 

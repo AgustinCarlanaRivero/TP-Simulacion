@@ -18,8 +18,8 @@ la propuesta, la documentación del modelo y la base del TP 4.
 | [CLAUDE.md](CLAUDE.md) | Modelo a simular, nomenclatura y convenciones del notebook |
 | [herramientas.md](herramientas.md) | Método de trabajo: qué herramienta se adopta, cuál se descarta y por qué |
 | [Código/](C%C3%B3digo/) | Los dos notebooks del TP Final y las dependencias de la versión local (detalle en las filas siguientes) |
-| [Código/TP Final Simu.ipynb](C%C3%B3digo/TP%20Final%20Simu.ipynb) | **Entregable**: el notebook del TP Final, para ejecutar en Colab |
-| [Código/TP Final Simu (local).ipynb](C%C3%B3digo/TP%20Final%20Simu%20%28local%29.ipynb) | El mismo notebook para ejecutar desde VS Code con el `.venv`; difiere sólo en las celdas de entorno (ver *Versión local del notebook* en [CLAUDE.md](CLAUDE.md)) |
+| [Código/TP Final Simulación (Colab).ipynb](C%C3%B3digo/TP%20Final%20Simulaci%C3%B3n%20%28Colab%29.ipynb) | **Entregable**: el notebook del TP Final, para ejecutar en Colab |
+| [Código/TP Final Simulación (local).ipynb](C%C3%B3digo/TP%20Final%20Simulaci%C3%B3n%20%28local%29.ipynb) | El mismo notebook para ejecutar desde VS Code con el `.venv`; difiere sólo en las celdas de entorno (ver *Versión local del notebook* en [CLAUDE.md](CLAUDE.md)) |
 | [Código/pyproject.toml](C%C3%B3digo/pyproject.toml) / [Código/uv.lock](C%C3%B3digo/uv.lock) | Dependencias de la versión local; `uv sync` en `Código/` crea `Código/.venv` |
 | [Código/README.md](C%C3%B3digo/README.md) | Cómo instalar y ejecutar la versión local, sin depender del resto del repositorio |
 | [TP 4 Simu.ipynb](TP%204%20Simu.ipynb) | Base de código: ajuste de FDPs + motor evento a evento simple |

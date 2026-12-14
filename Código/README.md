@@ -4,8 +4,8 @@ Esta carpeta tiene dos versiones del mismo notebook:
 
 | Archivo | Entorno |
 |---|---|
-| `TP Final Simu.ipynb` | Google Colab (lee los datos desde Google Drive) |
-| `TP Final Simu (local).ipynb` | Ejecución local, con el entorno que definen `pyproject.toml` y `uv.lock` |
+| `TP Final Simulación (Colab).ipynb` | Google Colab (lee los datos desde Google Drive) |
+| `TP Final Simulación (local).ipynb` | Ejecución local, con el entorno que definen `pyproject.toml` y `uv.lock` |
 
 Las dos tienen las mismas celdas y difieren sólo en las de entorno: el montaje de Drive (sólo en la de
 Colab), las rutas de los datos y la forma de paralelizar (`ProcessPoolExecutor` en Colab, `joblib` en
@@ -20,8 +20,8 @@ que estar al lado de `Código/`:
 ```text
 .
 ├── Código/
-│   ├── TP Final Simu (local).ipynb
-│   ├── TP Final Simu.ipynb
+│   ├── TP Final Simulación (local).ipynb
+│   ├── TP Final Simulación (Colab).ipynb
 │   ├── pyproject.toml
 │   └── uv.lock
 └── Datos/
@@ -61,7 +61,7 @@ Crea `Código/.venv` con las versiones exactas de `uv.lock`: `numpy`, `pandas`, 
 
 El kernel tiene que arrancar en la carpeta `Código/`, para que las rutas `../Datos/` resuelvan bien.
 
-**Con VS Code** (extensiones *Python* y *Jupyter*): abrir `TP Final Simu (local).ipynb`, elegir como
+**Con VS Code** (extensiones *Python* y *Jupyter*): abrir `TP Final Simulación (local).ipynb`, elegir como
 kernel el intérprete de `Código/.venv` (*Select Kernel → Python Environments*) y ejecutar con
 *Run All*. VS Code arranca el kernel en la carpeta del notebook.
 
