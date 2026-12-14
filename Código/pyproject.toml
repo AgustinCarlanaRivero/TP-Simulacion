@@ -11,6 +11,7 @@ dependencies = [
     "scipy",
     "fitter",
     "openpyxl",  # pandas.read_excel sobre los .xlsx de Datos/
+    "jinja2",  # DataFrame.style, en la tabla anual de la sección 11
     "ipykernel",  # kernel para ejecutar los notebooks desde VS Code / Jupyter
 ]
 

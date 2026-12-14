@@ -55,7 +55,7 @@ uv sync
 ```
 
 Crea `Código/.venv` con las versiones exactas de `uv.lock`: `numpy`, `pandas`, `matplotlib`, `scipy`,
-`fitter`, `openpyxl` e `ipykernel`.
+`fitter`, `openpyxl`, `jinja2` e `ipykernel`.
 
 ## Ejecución
 
