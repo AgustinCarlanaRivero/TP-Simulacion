@@ -252,11 +252,28 @@ eventos de los meses completos.
 | Carga de auto en un cargador de una estación (i) (j) | – | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
 | Análisis de Expansión | Análisis de Expansión | Instalación de nuevo cargador (i) | `TPIC(i) = HV && CC(i) < CC_MAX && CARRUM(i) * (RC * ECP - CCP) > CPN / TRIC` |
 | | | Construcción de nueva estación | `TPCE = HV && CE < CE_MAX && PDCE * CE < 100 && CPAACUM * 4 * (RC * ECP - CCP) > CEN / TRIE` |
-| Instalación de nuevo cargador (i) | Falla de un cargador (i) (j) | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
-| Construcción de nueva estación | Ingreso de auto a una estación (i); Falla de un cargador (i) (j); Mantenimiento preventivo de cargadores (i) | – | – |
+| Instalación de nuevo cargador (i) | – | Falla de un cargador (i) (j) | `TPFC(i)(j) = HV` |
+| | | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
+| Construcción de nueva estación | – | Ingreso de auto a una estación (i) | `TPI(i) = HV` |
+| | | Falla de un cargador (i) (j) | `TPFC(i)(j) = HV` |
+| | | Mantenimiento preventivo de cargadores (i) | `TPMP(i) = HV` |
 | Falla de un cargador (i) (j) | – | Reparación de un cargador (i) (j) | `TPRC(i)(j) = HV` |
-| Reparación de un cargador (i) (j) | Falla de un cargador (i) (j) | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
-| Mantenimiento preventivo de cargadores (i) | Mantenimiento preventivo de cargadores (i); Falla de un cargador (i) (j) | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
+| Reparación de un cargador (i) (j) | – | Falla de un cargador (i) (j) | `TPFC(i)(j) = HV` |
+| | | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
+| Mantenimiento preventivo de cargadores (i) | Mantenimiento preventivo de cargadores (i) | Falla de un cargador (i) (j) | `TPFC(i)(j) = HV` |
+| | | Carga de auto en un cargador de una estación (i) (j) | `CA(i) ≥ CD(i)` |
+
+Una fila sin nombre de evento es del mismo evento que la anterior, con otro de sus eventos futuros
+condicionados.
+
+**Eventos futuros no condicionados.** Como pide la cátedra, en esa columna va sólo el mismo evento de la
+fila, o nada: un evento no puede generar otro distinto de sí mismo sin que medie una condición. Por eso
+los eventos de otro tipo que agendan la Instalación, la Construcción, la Reparación y el Mantenimiento
+preventivo son condicionados, y la condición es que no haya uno ya programado: `TPFC(i)(j) = HV`,
+`TPI(i) = HV` o `TPMP(i) = HV`, igual que `TPRC(i)(j) = HV` en la fila de la Falla. Se cumple en el
+cargador o la estación que se estrena, que nace sin eventos programados; en el cargador que se repara,
+que no tiene falla programada mientras está fuera de servicio; y en el Mantenimiento preventivo, que al
+actualizar el estado cancela las fallas programadas de la estación.
 
 Las dos filas de **Análisis de Expansión** corresponden a un mismo evento: dispara dos eventos
 condicionados distintos, cada uno con su condición. Como parte de su actualización de estado, el
@@ -408,9 +425,10 @@ sistema todo ese tiempo, aunque se haya ido sin cargar.
 El **Mantenimiento preventivo de cargadores (i)** es instantáneo y no saca cargadores de servicio:
 repara todos los cargadores fallados de la estación —cancela sus reparaciones pendientes, con
 `TPRC(i)(j) = HV`, y sube `CD(i)`, que queda en `CC(i)`— y recalcula el `TPFC(i)(j)` de todos los
-cargadores de la estación. Como suma capacidad, dispara la misma carga condicionada que la Reparación
-y la Instalación; y como puede devolver varios cargadores a servicio de una sola vez, la condición
-`CA(i) ≥ CD(i)` se evalúa una vez por cada cargador que vuelve a estar en servicio.
+cargadores de la estación: cancela la falla programada (`TPFC(i)(j) = HV`) y sortea otra. Como suma
+capacidad, dispara la misma carga condicionada que la Reparación y la Instalación; y como puede
+devolver varios cargadores a servicio de una sola vez, la condición `CA(i) ≥ CD(i)` se evalúa una
+vez por cada cargador que vuelve a estar en servicio.
 
 **Costo correctivo.** El costo correctivo de una falla se imputa en su **Reparación**, con el `TRC`
 sorteado en la Falla (`TRCF(i)(j)`). Si un Mantenimiento preventivo repara el cargador antes, la falla no tiene costo
