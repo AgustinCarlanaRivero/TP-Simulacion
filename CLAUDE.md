@@ -335,12 +335,3 @@ exista y se mida una corrida real.
   van a ser anchos; las comparaciones entre escenarios se apoyan en las semillas comunes.
 - **Tiempo medido** en la máquina local (12 procesadores lógicos, 12 workers): 1 h 56 min para las 81
   corridas (unos 17 min de CPU cada una); el notebook local entero, unas 2 h 7 min.
-
-## Pendientes / decisiones abiertas
-
-- Saturación de la red en la sección 11: con `PDCE` ≥ 5 % el arrepentimiento promedio es de 85 a 90 %.
-  La red crece al ritmo de las obras (una estación por año: 10 de las `CE_MAX` = 15 al mes 120, todas
-  con 10 cargadores), muy por debajo de la demanda proyectada. Falta decidir si es un resultado a
-  discutir en las conclusiones o una señal para revisar `TCE`, la obra única pendiente o el techo `K`.
-  (La condición de instalación, que con `TRIC = TIC` ≈ 0,45 meses parecía exigente, sí se alcanza:
-  de 54 a 60 instalaciones en 120 meses en los 27 escenarios.)
