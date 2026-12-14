@@ -166,7 +166,7 @@ Reusar (está bien resuelto):
 Resultados ya obtenidos en el TP 4 (como referencia, pero pueden ser re-derivados): `TC` → `gumbel_r(loc=84.39, scale=60.19)`
 acotada en [0.1, 1375.92] min; `IA` global → `landau(loc=4.17, scale=3.00)` acotada en [0.5, 1538] min;
 energía ≈ `0.0859·TC − 1.7595` kWh; `PE = 108.48 $/kWh`. Dataset: `Dataset California.csv` en Drive
-(`/content/drive/MyDrive/Colab Notebooks/TP Final Simu/Datos/`).
+(`/content/drive/MyDrive/Colab Notebooks/TP Final Simulación/Datos/`).
 
 En el TP Final, `TC` y las seis `IA` salen de `Dataset California.csv` restringido a la ventana
 1/1/2018–29/2/2020 (red estable, antes de la pandemia), y `TFC` y `TRC`, de `Dataset Escocia.xlsx`

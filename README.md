@@ -85,7 +85,7 @@ El dataset del TP 4 (`EVChargingStationUsage.csv`) vive en Drive, en
 `drive.mount('/content/drive')`. No está versionado en este repositorio.
 
 Los datos del TP Final están en [Datos/](Datos/). Es una copia local de la carpeta de Drive
-`/content/drive/MyDrive/Colab Notebooks/TP Final Simu/Datos/`, que es de donde los lee la versión de
+`/content/drive/MyDrive/Colab Notebooks/TP Final Simulación/Datos/`, que es de donde los lee la versión de
 Colab del notebook. Un archivo nuevo se agrega en los dos lugares.
 
 | Archivo | Contenido | Uso |
